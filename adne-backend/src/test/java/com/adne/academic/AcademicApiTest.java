@@ -1,0 +1,186 @@
+package com.adne.academic;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class AcademicApiTest {
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
+    @Autowired JdbcClient db;
+    private String owner;
+    private String other;
+    private String degree;
+    private String term;
+    private String course;
+
+    @BeforeEach
+    void createAcademicContext() throws Exception {
+        owner = createStudent();
+        other = createStudent();
+        degree = create("/api/degrees", Map.of("name", "Engineering", "institution", "University"));
+        term = create("/api/terms", Map.of("name", "First term", "startDate", "2020-01-01", "endDate", "2020-05-31"));
+        course = create("/api/courses", Map.of("name", "Databases", "degreeId", degree, "termId", term));
+    }
+
+    @AfterEach
+    void removeStudents() {
+        db.sql("DELETE FROM students WHERE id IN (?, ?)").params(owner, other).update();
+    }
+
+    @Test
+    void recordsPendingAndGradedWorkAndEnforcesCategoryLimits() throws Exception {
+        String categories = "/api/courses/" + course + "/categories";
+        String quizzes = create(categories, Map.of("name", "Quizzes", "weight", 40));
+        String exam = create(categories, Map.of("name", "Exam", "weight", 60, "expectedCount", 1));
+        request(owner, post(categories), Map.of("name", "Labs", "weight", 1)).andExpect(status().isConflict());
+        request(owner, get("/api/courses/" + course), null).andExpect(jsonPath("$.configuredWeight").value(100))
+                .andExpect(jsonPath("$.passingGrade").value(75));
+        String exams = categories + "/" + exam + "/evaluations";
+        String examId = create(exams, Map.of("title", "Final", "dueDate", "2020-05-20", "totalPoints", 45));
+        request(owner, get(exams + "/" + examId), null).andExpect(jsonPath("$.earnedPoints").isEmpty());
+        var result = Map.of("title", "Final", "dueDate", "2020-05-20", "totalPoints", 45, "earnedPoints", 38);
+        request(owner, put(exams + "/" + examId), result).andExpect(status().isOk())
+                .andExpect(jsonPath("$.earnedPoints").value(38));
+        request(owner, post(exams), result).andExpect(status().isConflict());
+        String quizPath = categories + "/" + quizzes + "/evaluations";
+        create(quizPath, Map.of("title", "Quiz 1", "dueDate", "2020-02-01", "totalPoints", 100, "earnedPoints", 0));
+        create(quizPath, Map.of("title", "Quiz 2", "dueDate", "2020-02-10", "totalPoints", 100));
+        request(owner, put(categories + "/" + quizzes), Map.of("name", "Quizzes", "weight", 40, "expectedCount", 1))
+                .andExpect(status().isConflict());
+        request(owner, get("/api/terms/" + term + "/evaluations"), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3)).andExpect(jsonPath("$[0].earnedPoints").value(0))
+                .andExpect(jsonPath("$[2].courseName").value("Databases"))
+                .andExpect(jsonPath("$[2].totalPoints").value(45));
+    }
+
+    @Test
+    void concurrentCategoryWritesRespectTheSameCourseBudget() throws Exception {
+        String categories = "/api/courses/" + course + "/categories";
+        create(categories, Map.of("name", "Project", "weight", 40));
+        CountDownLatch ready = new CountDownLatch(2);
+        Callable<Integer> addCategory = () -> {
+            ready.countDown();
+            if (!ready.await(10, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("The second request did not start");
+            }
+            return request(owner, post(categories), Map.of("name", "Exam", "weight", 40))
+                    .andReturn().getResponse().getStatus();
+        };
+        try (var threads = Executors.newFixedThreadPool(2)) {
+            var results = threads.invokeAll(List.of(addCategory, addCategory), 20, TimeUnit.SECONDS);
+            assertThat(List.of(results.getFirst().get(), results.getLast().get())).containsExactlyInAnyOrder(201, 409);
+        }
+        request(owner, get("/api/courses/" + course), null).andExpect(jsonPath("$.configuredWeight").value(80));
+    }
+
+    @Test
+    void scopesResourceAccessToTheStudentAndToTheParentResource() throws Exception {
+        String categories = "/api/courses/" + course + "/categories";
+        String category = create(categories, Map.of("name", "Quizzes", "weight", 30));
+        String assessments = categories + "/" + category + "/evaluations";
+        String evaluation = create(assessments, Map.of("title", "Quiz", "dueDate", "2020-02-01", "totalPoints", 20));
+        request(other, get("/api/courses"), null).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        request(other, get("/api/degrees/" + degree), null).andExpect(status().isNotFound());
+        request(other, get("/api/terms/" + term + "/evaluations"), null).andExpect(status().isNotFound());
+        request(other, get(assessments), null).andExpect(status().isNotFound());
+        request(other, delete(assessments + "/" + evaluation), null).andExpect(status().isNotFound());
+        request(other, post("/api/courses"), Map.of("name", "Course", "degreeId", degree, "termId", term))
+                .andExpect(status().isNotFound());
+        String second = create("/api/courses", Map.of("name", "Algorithms", "degreeId", degree, "termId", term));
+        request(owner, delete("/api/courses/" + second + "/categories/" + category), null).andExpect(status().isNotFound());
+        request(owner, get(assessments + "/" + evaluation), null).andExpect(status().isOk());
+    }
+
+    @Test
+    void archivesCoursesAndKeepsEveryNestedResourceReadOnly() throws Exception {
+        String categories = "/api/courses/" + course + "/categories";
+        String category = create(categories, Map.of("name", "Project", "weight", 100));
+        String evaluations = categories + "/" + category + "/evaluations";
+        var input = Map.of("title", "Milestone", "dueDate", "2020-01-31", "totalPoints", 15);
+        String evaluation = create(evaluations, input);
+        request(owner, post("/api/terms/" + term + "/archive"), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.archived").value(true));
+        request(owner, post("/api/terms/" + term + "/archive"), null).andExpect(status().isOk());
+        request(owner, get("/api/courses").param("termId", term).param("degreeId", degree), null)
+                .andExpect(jsonPath("$[0].id").value(course));
+        request(owner, delete("/api/terms/" + term), null).andExpect(status().isConflict());
+        request(owner, delete("/api/degrees/" + degree), null).andExpect(status().isConflict());
+        request(owner, delete("/api/courses/" + course), null).andExpect(status().isConflict());
+        request(owner, delete(categories + "/" + category), null).andExpect(status().isConflict());
+        request(owner, put(evaluations + "/" + evaluation), input).andExpect(status().isConflict());
+        request(owner, get(evaluations + "/" + evaluation), null).andExpect(status().isOk());
+        String next = create("/api/terms", Map.of("name", "Next", "startDate", "2021-01-01",
+                "endDate", LocalDate.now().plusYears(1).toString()));
+        request(owner, post("/api/terms/" + next + "/archive"), null).andExpect(status().isConflict());
+    }
+
+    @Test
+    void validatesTheStudyPlanCalendarAndEvaluationScores() throws Exception {
+        request(owner, post("/api/degrees"), Map.of("name", "Degree", "institution", "Campus", "studyPlanUrl", "wrong"))
+                .andExpect(status().isBadRequest());
+        String categories = "/api/courses/" + course + "/categories";
+        String category = create(categories, Map.of("name", "Lab", "weight", 50));
+        String evaluations = categories + "/" + category + "/evaluations";
+        request(owner, post(evaluations), Map.of("title", "Lab", "dueDate", "2020-08-01", "totalPoints", 10))
+                .andExpect(status().isBadRequest());
+        request(owner, post(evaluations), Map.of("title", "Lab", "dueDate", "2020-02-01", "totalPoints", 10, "earnedPoints", 11))
+                .andExpect(status().isBadRequest());
+        create(evaluations, Map.of("title", "Lab", "dueDate", "2020-02-01", "totalPoints", 10));
+        request(owner, put("/api/terms/" + term), Map.of("name", "Trimester", "startDate", "2020-03-01", "endDate", "2020-05-31"))
+                .andExpect(status().isConflict());
+        request(owner, delete(categories + "/" + category), null).andExpect(status().isNoContent());
+        request(owner, get("/api/terms/" + term + "/evaluations"), null).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    private String createStudent() {
+        String id = UUID.randomUUID().toString();
+        db.sql("""
+                INSERT INTO students (id, full_name, student_number, email, password_hash, default_passing_grade)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """).params(id, "Test Student", id, id + "@example.test", "!", 75).update();
+        return id;
+    }
+
+    private String create(String path, Object body) throws Exception {
+        var response = request(owner, post(path), body).andExpect(status().isCreated()).andReturn().getResponse();
+        JsonNode resource = json.readTree(response.getContentAsByteArray());
+        return resource.required("id").asText();
+    }
+
+    private ResultActions request(String subject, MockHttpServletRequestBuilder builder, Object body) throws Exception {
+        builder.with(jwt().jwt(token -> token.subject(subject)));
+        if (body != null) {
+            builder.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(body));
+        }
+        return mvc.perform(builder);
+    }
+}

@@ -1,0 +1,83 @@
+CREATE TABLE students (
+    id VARCHAR(36) PRIMARY KEY,
+    full_name VARCHAR(160) NOT NULL,
+    student_number VARCHAR(40) NOT NULL UNIQUE,
+    email VARCHAR(254) NOT NULL UNIQUE,
+    password_hash VARCHAR(100) NOT NULL,
+    national_id VARCHAR(40),
+    default_passing_grade DECIMAL(5, 2) NOT NULL DEFAULT 70,
+    is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+    demo_expires_at TIMESTAMP,
+    CONSTRAINT ck_students_passing_grade CHECK (default_passing_grade BETWEEN 0 AND 100),
+    CONSTRAINT ck_students_demo_expiry CHECK (demo_expires_at IS NULL OR is_demo = TRUE)
+);
+
+CREATE TABLE degrees (
+    id VARCHAR(36) PRIMARY KEY,
+    student_id VARCHAR(36) NOT NULL,
+    name VARCHAR(160) NOT NULL,
+    institution VARCHAR(160) NOT NULL,
+    notes VARCHAR(2000),
+    study_plan_url VARCHAR(2048),
+    CONSTRAINT fk_degrees_student FOREIGN KEY (student_id) REFERENCES students (id) ON DELETE CASCADE,
+    CONSTRAINT uq_degrees_owner UNIQUE (id, student_id)
+);
+
+CREATE TABLE academic_terms (
+    id VARCHAR(36) PRIMARY KEY,
+    student_id VARCHAR(36) NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    archived BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT fk_terms_student FOREIGN KEY (student_id) REFERENCES students (id) ON DELETE CASCADE,
+    CONSTRAINT uq_terms_owner UNIQUE (id, student_id),
+    CONSTRAINT ck_terms_dates CHECK (end_date >= start_date)
+);
+
+CREATE TABLE courses (
+    id VARCHAR(36) PRIMARY KEY,
+    student_id VARCHAR(36) NOT NULL,
+    degree_id VARCHAR(36) NOT NULL,
+    term_id VARCHAR(36) NOT NULL,
+    name VARCHAR(160) NOT NULL,
+    code VARCHAR(40),
+    passing_grade DECIMAL(5, 2) NOT NULL,
+    CONSTRAINT fk_courses_degree FOREIGN KEY (degree_id, student_id)
+        REFERENCES degrees (id, student_id) ON DELETE CASCADE,
+    CONSTRAINT fk_courses_term FOREIGN KEY (term_id, student_id)
+        REFERENCES academic_terms (id, student_id) ON DELETE CASCADE,
+    CONSTRAINT ck_courses_passing_grade CHECK (passing_grade BETWEEN 0 AND 100)
+);
+
+CREATE TABLE assessment_categories (
+    id VARCHAR(36) PRIMARY KEY,
+    course_id VARCHAR(36) NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    weight DECIMAL(5, 2) NOT NULL,
+    expected_count INTEGER,
+    CONSTRAINT fk_categories_course FOREIGN KEY (course_id) REFERENCES courses (id) ON DELETE CASCADE,
+    CONSTRAINT ck_categories_weight CHECK (weight > 0 AND weight <= 100),
+    CONSTRAINT ck_categories_count CHECK (expected_count IS NULL OR expected_count > 0)
+);
+
+CREATE TABLE evaluations (
+    id VARCHAR(36) PRIMARY KEY,
+    category_id VARCHAR(36) NOT NULL,
+    title VARCHAR(160) NOT NULL,
+    due_date DATE NOT NULL,
+    total_points DECIMAL(10, 2) NOT NULL,
+    earned_points DECIMAL(10, 2),
+    CONSTRAINT fk_evaluations_category FOREIGN KEY (category_id)
+        REFERENCES assessment_categories (id) ON DELETE CASCADE,
+    CONSTRAINT ck_evaluations_total CHECK (total_points > 0),
+    CONSTRAINT ck_evaluations_score CHECK (earned_points IS NULL OR earned_points BETWEEN 0 AND total_points)
+);
+
+CREATE INDEX ix_students_demo_expiry ON students (demo_expires_at);
+CREATE INDEX ix_degrees_student ON degrees (student_id);
+CREATE INDEX ix_terms_student_archive ON academic_terms (student_id, archived);
+CREATE INDEX ix_courses_degree ON courses (degree_id, student_id);
+CREATE INDEX ix_courses_term ON courses (term_id, student_id);
+CREATE INDEX ix_categories_course ON assessment_categories (course_id);
+CREATE INDEX ix_evaluations_category_date ON evaluations (category_id, due_date);

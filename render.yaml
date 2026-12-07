@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: adne-api
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    rootDir: adne-backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://danielgomezso.github.io,http://localhost:4200
