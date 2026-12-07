@@ -1,0 +1,74 @@
+# Modelo de datos de ADNE
+
+Cada curso pertenece a una carrera y a un ciclo del mismo estudiante. Las dos claves foráneas compuestas de `courses` incluyen `student_id`. En las tablas `degrees` y `academic_terms`, el par `(id, student_id)` cuenta con una restricción de unicidad para validar estas referencias.
+
+[Ver el diagrama en SVG](erd.svg)
+
+```mermaid
+erDiagram
+    students ||--o{ degrees : cursa
+    students ||--o{ academic_terms : organiza
+    degrees ||--o{ courses : agrupa
+    academic_terms ||--o{ courses : contiene
+    courses ||--o{ assessment_categories : pondera
+    assessment_categories ||--o{ evaluations : incluye
+
+    students {
+        VARCHAR(36) id PK
+        VARCHAR(160) full_name
+        VARCHAR(40) student_number UK
+        VARCHAR(254) email UK
+        VARCHAR(100) password_hash
+        VARCHAR(40) national_id "opcional"
+        DECIMAL default_passing_grade "DECIMAL(5,2)"
+        BOOLEAN is_demo
+        TIMESTAMP demo_expires_at "opcional"
+    }
+
+    degrees {
+        VARCHAR(36) id PK
+        VARCHAR(36) student_id FK
+        VARCHAR(160) name
+        VARCHAR(160) institution
+        VARCHAR(2000) notes "opcional"
+        VARCHAR(2048) study_plan_url "opcional"
+    }
+
+    academic_terms {
+        VARCHAR(36) id PK
+        VARCHAR(36) student_id FK
+        VARCHAR(120) name
+        DATE start_date
+        DATE end_date
+        BOOLEAN archived
+    }
+
+    courses {
+        VARCHAR(36) id PK
+        VARCHAR(36) student_id FK
+        VARCHAR(36) degree_id FK
+        VARCHAR(36) term_id FK
+        VARCHAR(160) name
+        VARCHAR(40) code "opcional"
+        DECIMAL passing_grade "DECIMAL(5,2)"
+    }
+
+    assessment_categories {
+        VARCHAR(36) id PK
+        VARCHAR(36) course_id FK
+        VARCHAR(120) name
+        DECIMAL weight "DECIMAL(5,2)"
+        INTEGER expected_count "opcional"
+    }
+
+    evaluations {
+        VARCHAR(36) id PK
+        VARCHAR(36) category_id FK
+        VARCHAR(160) title
+        DATE due_date
+        DECIMAL total_points "DECIMAL(10,2)"
+        DECIMAL earned_points "DECIMAL(10,2) · opcional"
+    }
+```
+
+Una línea expresa una relación de uno a cero o muchos. Los comentarios indican los atributos que admiten `NULL` y la precisión de los decimales. Un ciclo archivado conserva sus cursos y sus evaluaciones. Un rubro con `expected_count` nulo reparte su peso entre las evaluaciones registradas. Una evaluación con `earned_points` nulo está pendiente de calificar.
