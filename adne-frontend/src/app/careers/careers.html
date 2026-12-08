@@ -46,13 +46,9 @@
             </div>
             <div class="actions">
               <button class="secondary-button" type="button" (click)="openEditor(degree)">Editar</button>
-              <button class="secondary-button" type="button" [disabled]="groups.count > 0"
-                [attr.aria-describedby]="groups.count ? 'delete-help' : null" (click)="openDelete(degree)">Eliminar</button>
+              <button class="secondary-button" type="button" (click)="openDelete(degree)">Eliminar carrera</button>
             </div>
           </header>
-          @if (groups.count) {
-            <p id="delete-help" class="field-note">Solo puedes eliminar una carrera sin cursos vinculados.</p>
-          }
           @if (degree.notes) { <p class="degree-notes">{{ degree.notes }}</p> }
 
           <section class="study-plan" aria-labelledby="plan-heading">
@@ -175,10 +171,10 @@
   </form>
 </dialog>
 
-<dialog #deleteDialog class="career-dialog delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-description"
+<dialog #deleteDialog class="career-dialog delete-dialog" role="alertdialog" aria-labelledby="delete-heading" aria-describedby="delete-description"
   (cancel)="closeDelete($event)">
   <h2 id="delete-heading">¿Eliminar la carrera?</h2>
-  <p id="delete-description">Se eliminará {{ pendingDeletion()?.name }} junto con sus notas y el enlace al plan de estudios.</p>
+  <p id="delete-description">Se eliminará <strong>{{ pendingDeletion()?.name }}</strong> y todos sus cursos, incluidos los archivados, junto con sus rubros, evaluaciones y calificaciones. Esta acción es permanente.</p>
   @if (deleteError()) { <p class="form-error" role="alert">{{ deleteError() }}</p> }
   <div class="actions dialog-actions">
     <button class="secondary-button" type="button" autofocus [disabled]="deleting()" (click)="closeDelete()">Cancelar</button>

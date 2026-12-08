@@ -41,4 +41,5 @@ table, .grade, input[type=number] { font-variant-numeric: var(--font-numeric); }
 .connection-banner button:focus-visible { outline-color: var(--color-focus-on-dark); }
 .connecting-dot { flex: none; width: 9px; height: 9px; background: var(--color-cyan-bright); border-radius: 50%; }
 @media (max-width: 400px) { .field-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 36rem) { .primary-button { border-color: var(--color-control-border); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; } }

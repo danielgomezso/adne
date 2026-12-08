@@ -32,6 +32,7 @@ export class DashboardPage {
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly archiveDialog = viewChild.required<ElementRef<HTMLDialogElement>>('archiveDialog');
+  private readonly historyPanel = viewChild<ElementRef<HTMLDetailsElement>>('historyPanel');
   private readonly historyHeading = viewChild<ElementRef<HTMLHeadingElement>>('historyHeading');
   private readonly calendarHeading = viewChild<ElementRef<HTMLHeadingElement>>('calendarHeading');
   private readonly calendar = viewChild(AcademicCalendar);
@@ -178,6 +179,8 @@ export class DashboardPage {
         this.fillForm();
         this.formError.set('');
         this.notice.set('Ciclo archivado. Sus cursos están en el historial de solo lectura.');
+        const history = this.historyPanel();
+        if (history) history.nativeElement.open = true;
         this.historyHeading()?.nativeElement.focus();
       },
       error: error => this.archiveError.set(apiErrorMessage(error, 'No se pudo archivar el ciclo lectivo.')),

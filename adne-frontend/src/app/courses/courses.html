@@ -3,8 +3,8 @@
 <main class="courses">
   <header class="page-heading">
     <div>
-      <h1>Cursos y Calificaciones</h1>
-      <p>Organiza tus evaluaciones y consulta cuánto te falta para aprobar.</p>
+      <h1 #pageHeading tabindex="-1">Cursos y Calificaciones</h1>
+      @if (!requestedId()) { <p>Selecciona un curso para ver sus rubros, evaluaciones y calificaciones.</p> }
     </div>
     @if (!loading() && !loadError()) {
       <div class="actions">
@@ -38,34 +38,28 @@
     <p class="notice" role="status">{{ notice() }}</p>
     @if (reportError()) { <p class="form-error notice" role="alert">{{ reportError() }}</p> }
 
-    @if (selectedCourse(); as course) {
-      <div class="course-layout">
-        <nav class="panel course-directory" aria-labelledby="directory-label">
-          <h2 id="directory-label">Mis cursos</h2>
-          <ul>
-            @for (item of listedCourses(); track item.id) {
-              <li>
-                <a routerLink="/courses" [queryParams]="{ course: item.id }" [attr.aria-current]="course.id === item.id ? 'true' : null">
-                  <strong>{{ item.name }}</strong>
-                  <span>{{ item.code ? item.code + ' · ' : '' }}{{ termsById().get(item.termId)?.name ?? 'Ciclo sin identificar' }}</span>
-                  @if (termsById().get(item.termId)?.archived) { <span class="archive-label">Archivado</span> }
-                </a>
-              </li>
-            }
-          </ul>
-        </nav>
+    @if (requestedId()) {
+      <a class="secondary-button back-link" routerLink="/courses"><span aria-hidden="true">←</span> Volver a mis cursos</a>
+    }
 
+    @if (selectedCourse(); as course) {
         <article class="panel course-detail" aria-labelledby="course-heading">
           @let state = detail();
           @let term = selectedTerm();
           <header class="detail-heading">
             <div>
-              <h2 id="course-heading">{{ course.name }}</h2>
+              <h2 id="course-heading" #courseHeading tabindex="-1">{{ course.name }}</h2>
               <p>{{ degreesById().get(course.degreeId)?.name }} · {{ term?.name ?? 'Ciclo sin identificar' }}</p>
+              @if (course.code) { <p>{{ course.code }}</p> }
               @if (term?.archived) { <p class="archive-label">Ciclo archivado · Solo lectura</p> }
             </div>
-            @if (term && !term.archived && state?.status === 'ready') {
-              <button class="secondary-button" type="button" (click)="editCourse(course, state.groups)">Editar curso</button>
+            @if (term && !term.archived) {
+              <div class="actions">
+                @if (state?.status === 'ready') {
+                  <button class="secondary-button" type="button" (click)="editCourse(course, state.groups)">Editar curso</button>
+                }
+                <button class="secondary-button" type="button" (click)="openDelete(course)">Eliminar curso</button>
+              </div>
             }
           </header>
 
@@ -178,7 +172,26 @@
             <p role="status">Cargando rubros y evaluaciones…</p>
           }
         </article>
-      </div>
+    } @else if (requestedId()) {
+      <p class="panel" role="status">Este curso ya no está disponible.</p>
+    } @else if (listedCourses().length) {
+      <section aria-labelledby="directory-label">
+        <h2 id="directory-label">Mis cursos</h2>
+        <ul class="course-directory">
+          @for (item of listedCourses(); track item.id) {
+            @let term = termsById().get(item.termId);
+            <li>
+              <a class="panel course-card" routerLink="/courses" [queryParams]="{ course: item.id }">
+                <h3>{{ item.name }}</h3>
+                <p>{{ item.code ? item.code + ' · ' : '' }}{{ term?.name ?? 'Ciclo sin identificar' }}</p>
+                @if (degreesById().get(item.degreeId); as degree) { <p>{{ degree.name }}</p> }
+                @if (term?.archived) { <span class="archive-label">Archivado</span> }
+                <span class="card-action" aria-hidden="true">Ver curso <span>→</span></span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
     } @else {
       <section class="panel empty-panel" aria-labelledby="empty-heading">
         <h2 id="empty-heading">Aún no tienes cursos</h2>
@@ -190,3 +203,16 @@
 
 <adne-course-editor [degrees]="degrees()" (saved)="courseSaved($event)" />
 <adne-evaluation-editor (changed)="reloadDetails()" />
+
+<dialog #deleteDialog class="panel delete-dialog" role="alertdialog" aria-labelledby="delete-course-heading"
+  aria-describedby="delete-course-description" (cancel)="closeDelete($event)">
+  <h2 id="delete-course-heading">¿Eliminar el curso?</h2>
+  <p id="delete-course-description">Se eliminará <strong>{{ pendingDeletion()?.name }}</strong> junto con sus rubros, evaluaciones y calificaciones. Esta acción es permanente.</p>
+  @if (deleteError()) { <p class="form-error" role="alert">{{ deleteError() }}</p> }
+  <div class="actions">
+    <button class="secondary-button" type="button" autofocus [disabled]="deleting()" (click)="closeDelete()">Cancelar</button>
+    <button class="primary-button" type="button" [disabled]="deleting()" (click)="confirmDelete()">
+      {{ deleting() ? 'Eliminando…' : 'Sí, eliminar curso' }}
+    </button>
+  </div>
+</dialog>

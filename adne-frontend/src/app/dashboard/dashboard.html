@@ -77,11 +77,12 @@
       </section>
 
       <aside class="cycle-sidebar" aria-label="Ciclos lectivos">
-        <section class="card" aria-labelledby="cycle-heading">
-          <div class="card-heading">
+        <details class="card cycle-disclosure" open>
+          <summary>
             <h2 id="cycle-heading">{{ activeTerm() ? 'Ciclo activo' : 'Nuevo ciclo lectivo' }}</h2>
-          </div>
-          <form #editor class="cycle-form" [formGroup]="termForm" (ngSubmit)="saveTerm(editor)" novalidate>
+            <span class="disclosure-arrow" aria-hidden="true"></span>
+          </summary>
+          <form #editor class="cycle-form disclosure-content" [formGroup]="termForm" (ngSubmit)="saveTerm(editor)" novalidate>
             <div class="form-field">
               <label for="term-name">Nombre del ciclo</label>
               <input id="term-name" formControlName="name" maxlength="120" required [readonly]="saving()" />
@@ -99,33 +100,36 @@
               {{ saving() ? 'Guardando…' : activeTerm() ? 'Guardar cambios' : 'Crear ciclo' }}
             </button>
           </form>
-        </section>
+        </details>
 
-        <section class="card" aria-labelledby="history-heading">
-          <div class="card-heading">
+        <details #historyPanel class="card cycle-disclosure" open>
+          <summary>
             <h2 id="history-heading" #historyHeading tabindex="-1">Historial de ciclos</h2>
-          </div>
-          @if (archivedTerms().length) {
-            <ul class="history-list">
-              @for (term of archivedTerms(); track term.id) {
-                <li>
-                  <button class="history-term" type="button" [attr.aria-pressed]="selectedTerm()?.id === term.id"
-                    (click)="showTerm(term.id)">
-                    <strong>{{ term.name }}</strong>
-                    <span>{{ formatDate(term.startDate) }} al {{ formatDate(term.endDate) }}</span>
-                  </button>
-                  @if (selectedTerm()?.id === term.id) {
-                    <button class="text-link" type="button" [disabled]="downloading() || saving()" (click)="downloadReport(term)">
-                      {{ downloading() ? 'Preparando PDF…' : 'Descargar PDF' }}
+            <span class="disclosure-arrow" aria-hidden="true"></span>
+          </summary>
+          <div class="disclosure-content">
+            @if (archivedTerms().length) {
+              <ul class="history-list">
+                @for (term of archivedTerms(); track term.id) {
+                  <li>
+                    <button class="history-term" type="button" [attr.aria-pressed]="selectedTerm()?.id === term.id"
+                      (click)="showTerm(term.id)">
+                      <strong>{{ term.name }}</strong>
+                      <span>{{ formatDate(term.startDate) }} al {{ formatDate(term.endDate) }}</span>
                     </button>
-                  }
-                </li>
-              }
-            </ul>
-          } @else {
-            <p>Aún no tienes ciclos archivados.</p>
-          }
-        </section>
+                    @if (selectedTerm()?.id === term.id) {
+                      <button class="text-link" type="button" [disabled]="downloading() || saving()" (click)="downloadReport(term)">
+                        {{ downloading() ? 'Preparando PDF…' : 'Descargar PDF' }}
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p>Aún no tienes ciclos archivados.</p>
+            }
+          </div>
+        </details>
       </aside>
     </div>
   }

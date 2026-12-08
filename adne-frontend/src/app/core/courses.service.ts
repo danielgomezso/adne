@@ -51,6 +51,10 @@ export class CoursesService {
       : this.http.put<Course>(this.courseUrl(courseId) + '/plan', input);
   }
 
+  deleteCourse(courseId: string) {
+    return this.http.delete<void>(this.courseUrl(courseId));
+  }
+
   listCategories(courseId: string) {
     return this.http.get<Category[]>(this.courseUrl(courseId) + '/categories');
   }

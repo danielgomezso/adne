@@ -1,31 +1,60 @@
 .account-header { background: var(--color-white); border-bottom: 1px solid var(--color-border-subtle); }
-.account-bar, .account-actions { display: flex; align-items: center; }
 .account-bar {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
   width: min(100% - 3rem, 70rem);
   min-height: 4.75rem;
   margin-inline: auto;
   gap: var(--space-3);
 }
-.wordmark { flex: none; }
 .wordmark img { display: block; width: 7rem; height: auto; }
-.account-actions { flex-wrap: wrap; gap: var(--space-2); }
+.account-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 .account-actions a {
-  padding: var(--space-2);
+  display: grid;
+  min-height: 2.75rem;
+  place-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
   border-radius: var(--radius-button);
   font-weight: var(--font-weight-medium);
+  text-align: center;
 }
-.account-actions a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.account-actions .current {
+.account-actions a:hover { background: var(--color-surface-muted); text-decoration: underline; text-underline-offset: 4px; }
+.account-actions a.current {
   background: var(--color-surface-muted);
+  border-color: var(--color-control-border);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
+  font-weight: var(--font-weight-semibold);
 }
-.account-actions .secondary-button { min-height: 2.75rem; padding-inline: var(--space-3); }
+.logout-button { min-height: 2.75rem; padding-inline: var(--space-3); }
 @media (max-width: 36rem) {
-  .account-bar { align-items: flex-start; flex-direction: column; width: calc(100% - 1.5rem); gap: 0; padding-bottom: var(--space-2); }
+  .account-bar {
+    grid-template-columns: 1fr auto;
+    width: calc(100% - 1.5rem);
+    gap: 0 var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+  .wordmark { justify-self: start; }
   .wordmark img { width: 5.5rem; }
-  .account-actions { gap: 0; width: 100%; justify-content: space-between; font-size: var(--font-size-sm); }
-  .account-actions a { padding-inline: var(--space-1); }
-  .account-actions .secondary-button { padding-inline: var(--space-2); font-size: inherit; }
+  .logout-button { grid-column: 2; grid-row: 1; font-size: var(--font-size-sm); }
+  .account-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--radius-card);
+    background: var(--color-nav-background);
+    font-size: var(--font-size-sm);
+  }
+  .account-actions a {
+    padding-inline: 1px;
+    border-color: color-mix(in srgb, var(--color-nav-text) 56%, var(--color-nav-background));
+    color: var(--color-nav-text);
+  }
+  .account-actions a:hover { background: color-mix(in srgb, var(--color-nav-background) 84%, var(--color-nav-text)); }
+  .account-actions a.current { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+  .account-actions a:focus-visible { outline-color: var(--color-focus-on-dark); outline-offset: 1px; }
 }

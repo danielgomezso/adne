@@ -67,11 +67,6 @@ class AcademicCatalog {
     void deleteDegree(String owner, String id) {
         accounts.lockForWrite(owner);
         degree(owner, id);
-        int courses = db.sql("SELECT COUNT(*) FROM courses WHERE student_id = ? AND degree_id = ?")
-                .params(owner, id).query(Integer.class).single();
-        if (courses > 0) {
-            throw conflict("La carrera tiene cursos vinculados. Debes conservarla o trasladar los cursos activos.");
-        }
         db.sql("DELETE FROM degrees WHERE student_id = ? AND id = ?").params(owner, id).update();
     }
 

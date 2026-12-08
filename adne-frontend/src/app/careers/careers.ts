@@ -79,7 +79,6 @@ export class CareersPage {
       active: groups.find(group => !group.term.archived),
       archived: groups.filter(group => group.term.archived && group.courses.length),
       unknown: Array.from(byTerm.values()).flat(),
-      count: linked.length,
     };
   });
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -174,7 +173,6 @@ export class CareersPage {
   }
 
   protected openDelete(degree: Degree): void {
-    if (this.courseGroups().count) return;
     this.pendingDeletion.set(degree);
     this.deleteError.set('');
     this.deleteDialog().nativeElement.showModal();
@@ -198,6 +196,7 @@ export class CareersPage {
       next: () => {
         this.deleteDialog().nativeElement.close();
         this.degrees.update(degrees => degrees.filter(item => item.id !== degree.id));
+        this.courses.update(courses => courses.filter(course => course.degreeId !== degree.id));
         this.selectedId.set(null);
         this.notice.set('Se eliminó la carrera.');
         this.createTrigger()?.nativeElement.focus();

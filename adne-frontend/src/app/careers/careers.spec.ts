@@ -73,7 +73,7 @@ describe('Careers and study plans', () => {
     expect(root.querySelector('.active-section')?.textContent).not.toContain('Ilustración');
     expect(root.querySelector('.history-section')?.textContent).toContain('Álgebra');
     expect(root.querySelector('.history-section')?.textContent).toContain('Primer semestre');
-    expect(root.querySelector<HTMLButtonElement>('.degree-heading button:last-child')?.disabled).toBe(true);
+    expect(root.querySelector<HTMLButtonElement>('.degree-heading button:last-child')?.disabled).toBe(false);
     const plan = root.querySelector<HTMLAnchorElement>('.study-plan a')!;
     expect(plan.href).toBe(degree.studyPlanUrl);
     expect(plan.target).toBe('_blank');
@@ -115,20 +115,23 @@ describe('Careers and study plans', () => {
     expect(root.querySelector('.study-plan a')).toBeNull();
   });
 
-  it('confirms deletion and retains the degree if the server reports linked courses', () => {
-    const { http, root, refresh, click } = setup([secondDegree]);
+  it('warns about linked courses and keeps the degree until its deletion succeeds', () => {
+    const { http, root, refresh, click } = setup([secondDegree], [
+      { id: '1', degreeId: secondDegree.id, termId: 'history', name: 'Ilustración', code: null, passingGrade: 70, configuredWeight: 100 },
+    ]);
     const deleteUrl = api + '/degrees/' + secondDegree.id;
     click('.degree-heading button:last-child');
+    expect(root.querySelector('#delete-description')?.textContent).toContain('incluidos los archivados');
     click('.delete-dialog .secondary-button');
     http.expectNone({ method: 'DELETE', url: deleteUrl });
 
     click('.degree-heading button:last-child');
     click('.delete-dialog .primary-button');
     http.expectOne({ method: 'DELETE', url: deleteUrl }).flush(
-      { detail: 'La carrera tiene cursos vinculados.' }, { status: 409, statusText: 'Conflict' },
+      { detail: 'Error temporal.' }, { status: 503, statusText: 'Service Unavailable' },
     );
     refresh();
-    expect(root.querySelector('.delete-dialog [role="alert"]')?.textContent).toContain('cursos vinculados');
+    expect(root.querySelector('.delete-dialog [role="alert"]')?.textContent).toContain('Error temporal');
     expect(root.querySelector('#degree-heading')?.textContent).toBe(secondDegree.name);
 
     click('.delete-dialog .primary-button');

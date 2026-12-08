@@ -27,7 +27,9 @@ describe('Student profile', () => {
     expect(Array.from(nav?.querySelectorAll('a') ?? [], link => link.getAttribute('href')))
       .toEqual(['/dashboard', '/careers', '/courses', '/profile']);
     expect(nav?.querySelector('a[aria-current="page"]')?.textContent).toBe('Mi perfil');
-    nav?.querySelector('button')?.click();
+    const logoutButton = harness.routeNativeElement?.querySelector<HTMLButtonElement>('.logout-button');
+    expect(logoutButton?.textContent?.trim()).toBe('Cerrar sesión');
+    logoutButton?.click();
     expect(logout).toHaveBeenCalledOnce();
   });
 

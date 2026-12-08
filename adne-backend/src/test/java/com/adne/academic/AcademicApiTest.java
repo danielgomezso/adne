@@ -187,7 +187,6 @@ class AcademicApiTest {
         request(owner, get("/api/courses").param("termId", term).param("degreeId", degree), null)
                 .andExpect(jsonPath("$[0].id").value(course));
         request(owner, delete("/api/terms/" + term), null).andExpect(status().isConflict());
-        request(owner, delete("/api/degrees/" + degree), null).andExpect(status().isConflict());
         request(owner, delete("/api/courses/" + course), null).andExpect(status().isConflict());
         request(owner, delete(categories + "/" + category), null).andExpect(status().isConflict());
         request(owner, put(evaluations + "/" + evaluation), input).andExpect(status().isConflict());
@@ -195,6 +194,48 @@ class AcademicApiTest {
         String next = create("/api/terms", Map.of("name", "Next", "startDate", "2021-01-01",
                 "endDate", LocalDate.now().plusYears(1).toString()));
         request(owner, post("/api/terms/" + next + "/archive"), null).andExpect(status().isConflict());
+    }
+
+    @Test
+    void deletesDegreesAndTheirActiveAndArchivedCoursesWithoutDeletingTermsOrOtherCourses() throws Exception {
+        String archivedCategories = "/api/courses/" + course + "/categories";
+        String archivedCategory = create(archivedCategories, Map.of("name", "Project", "weight", 100));
+        String archivedEvaluation = create(archivedCategories + "/" + archivedCategory + "/evaluations",
+                Map.of("title", "Milestone", "dueDate", "2020-02-01", "totalPoints", 15, "earnedPoints", 12));
+        String task = create("/api/terms/" + term + "/tasks", Map.of("title", "Reading", "dueDate", "2020-02-01"));
+        request(owner, post("/api/terms/" + term + "/archive"), null).andExpect(status().isOk());
+        String activeTerm = create("/api/terms", Map.of("name", "Next", "startDate", "2021-01-01",
+                "endDate", LocalDate.now().plusYears(1).toString()));
+        String activeCourse = create("/api/courses", Map.of("name", "Networks", "degreeId", degree, "termId", activeTerm));
+        String otherDegree = create("/api/degrees", Map.of("name", "Design", "institution", "University"));
+        String unrelatedCourse = create("/api/courses", Map.of("name", "Design", "degreeId", otherDegree, "termId", activeTerm));
+
+        String degreeUrl = "/api/degrees/" + degree;
+        request(other, delete(degreeUrl), null).andExpect(status().isNotFound());
+        request(owner, delete(degreeUrl), null).andExpect(status().isNoContent());
+        request(owner, get(degreeUrl), null).andExpect(status().isNotFound());
+        request(owner, get("/api/courses/" + activeCourse), null).andExpect(status().isNotFound());
+        request(owner, get("/api/courses/" + course), null).andExpect(status().isNotFound());
+        request(owner, get("/api/courses/" + unrelatedCourse), null).andExpect(status().isOk());
+        request(owner, get("/api/terms/" + term + "/tasks"), null).andExpect(jsonPath("$[0].id").value(task));
+        request(owner, get("/api/terms/" + activeTerm), null).andExpect(status().isOk());
+        assertThat(db.sql("SELECT COUNT(*) FROM assessment_categories WHERE id = ?")
+                .param(archivedCategory).query(Integer.class).single()).isZero();
+        assertThat(db.sql("SELECT COUNT(*) FROM evaluations WHERE id = ?")
+                .param(archivedEvaluation).query(Integer.class).single()).isZero();
+    }
+
+    @Test
+    void deletesAnActiveCourseAndItsEvaluationsWithoutDeletingTheDegree() throws Exception {
+        String courseUrl = "/api/courses/" + course;
+        String category = create(courseUrl + "/categories", Map.of("name", "Lab", "weight", 100));
+        create(courseUrl + "/categories/" + category + "/evaluations",
+                Map.of("title", "Lab", "dueDate", "2020-02-01", "totalPoints", 10));
+        request(other, delete(courseUrl), null).andExpect(status().isNotFound());
+        request(owner, delete(courseUrl), null).andExpect(status().isNoContent());
+        request(owner, get(courseUrl), null).andExpect(status().isNotFound());
+        request(owner, get("/api/degrees/" + degree), null).andExpect(status().isOk());
+        request(owner, get("/api/terms/" + term + "/evaluations"), null).andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test

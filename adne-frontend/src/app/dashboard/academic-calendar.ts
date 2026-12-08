@@ -1,13 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
 import type { CalendarEntry, CalendarTask, Term } from '../core/academic.service';
 import { calendarDate, formatDay, formatMonth, formatPoints } from '../core/academic-dates';
+import { costaRicaHolidays } from '../core/costa-rica-holidays';
 
 interface CalendarDay {
   key: string;
   number: number;
   label: string;
   inTerm: boolean;
-  hasEntries: boolean;
+  hasHoliday: boolean;
+  hasEvaluations: boolean;
+  hasTasks: boolean;
 }
 
 const firstMonth = '0001-01-01';
@@ -43,6 +46,9 @@ export class AcademicCalendar {
   protected readonly month = computed(() => this.selection().month);
   protected readonly selectedDay = computed(() => this.selection().day);
   protected readonly monthLabel = computed(() => formatMonth(this.month()));
+  private readonly year = computed(() => this.month().slice(0, 4));
+  private readonly holidays = computed(() => costaRicaHolidays(this.year()));
+  protected readonly selectedHolidays = computed(() => this.holidays().get(this.selectedDay() ?? '') ?? []);
   protected readonly canGoBack = computed(() => this.month() > firstMonth);
   protected readonly canGoForward = computed(() => this.month() < lastMonth);
   protected readonly canAdd = computed(() => {
@@ -69,19 +75,26 @@ export class AcademicCalendar {
     const days: (CalendarDay | null)[] = Array<null>(offset).fill(null);
     const { startDate, endDate } = this.term();
     const entriesByDate = this.entriesByDate();
+    const holidays = this.holidays();
     while (date.getUTCMonth() === month) {
       const key = date.toISOString().slice(0, 10);
       const entries = entriesByDate.get(key) ?? [];
       const evaluationCount = entries.filter(entry => 'courseName' in entry).length;
       const taskCount = entries.length - evaluationCount;
+      const holidayNames = holidays.get(key);
+      const inTerm = key >= startDate && key <= endDate;
       const label = [formatDay(key)];
+      if (inTerm) label.push('dentro del periodo lectivo');
+      if (holidayNames) label.push(...holidayNames.map(name => `feriado: ${name}`));
       if (evaluationCount) label.push(`${evaluationCount} ${evaluationCount === 1 ? 'evaluación' : 'evaluaciones'}`);
       if (taskCount) label.push(`${taskCount} ${taskCount === 1 ? 'tarea no evaluada' : 'tareas no evaluadas'}`);
       days.push({
         key,
         number: date.getUTCDate(),
-        inTerm: key >= startDate && key <= endDate,
-        hasEntries: entries.length > 0,
+        inTerm,
+        hasHoliday: !!holidayNames,
+        hasEvaluations: evaluationCount > 0,
+        hasTasks: taskCount > 0,
         label: label.join(', '),
       });
       date.setUTCDate(date.getUTCDate() + 1);

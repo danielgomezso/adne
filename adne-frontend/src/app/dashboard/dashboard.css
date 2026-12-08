@@ -40,6 +40,30 @@
   overflow-wrap: anywhere;
 }
 .card-heading { margin-bottom: var(--space-4); }
+.cycle-disclosure { --disclosure-inset: clamp(1rem, 2.6vw, 1.5rem); padding: 0; }
+.cycle-disclosure summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--disclosure-inset);
+  border-radius: var(--radius-card);
+  list-style: none;
+  cursor: pointer;
+}
+.cycle-disclosure summary::-webkit-details-marker { display: none; }
+.cycle-disclosure summary:hover { background: var(--color-surface-muted); }
+.disclosure-arrow {
+  width: .55rem;
+  height: .55rem;
+  flex: none;
+  margin-inline-end: var(--space-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.cycle-disclosure[open] .disclosure-arrow { transform: rotate(45deg); }
+.disclosure-content { padding: 0 var(--disclosure-inset) var(--disclosure-inset); }
 h2 { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); }
 .card-heading p { margin-top: var(--space-1); }
 .card-heading button { margin-top: var(--space-2); }
@@ -97,6 +121,8 @@ h2 { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); line-
 }
 @media (max-width: 36rem) {
   .dashboard { width: calc(100% - 1.5rem); }
+  .calendar-panel { padding-inline: var(--space-2); }
+  .calendar-panel .card-heading { padding-inline: var(--space-1); }
   .closing-banner .button-group { width: 100%; }
   .closing-banner .button-group button { flex: 1 1 auto; }
 }

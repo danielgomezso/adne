@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { CourseProgressChart } from './course-progress-chart';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -37,7 +37,10 @@ export class CoursesPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly courseEditor = viewChild.required(CourseEditor);
   private readonly evaluationEditor = viewChild.required(EvaluationEditor);
-  private readonly requestedId = toSignal(this.route.queryParamMap.pipe(map(params => params.get('course'))));
+  private readonly courseHeading = viewChild<ElementRef<HTMLHeadingElement>>('courseHeading');
+  private readonly pageHeading = viewChild.required<ElementRef<HTMLHeadingElement>>('pageHeading');
+  private readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
+  protected readonly requestedId = toSignal(this.route.queryParamMap.pipe(map(params => params.get('course'))));
   private readonly attempt = signal(0);
   private readonly courses = signal<Course[]>([]);
   private readonly terms = signal<Term[]>([]);
@@ -53,6 +56,9 @@ export class CoursesPage {
   protected readonly loading = signal(false);
   protected readonly loadError = signal('');
   protected readonly notice = signal('');
+  protected readonly pendingDeletion = signal<Course | null>(null);
+  protected readonly deleting = signal(false);
+  protected readonly deleteError = signal('');
   protected readonly downloading = signal(false);
   protected readonly reportError = signal('');
   protected readonly activeTerm = computed(() => this.terms().find(term => !term.archived));
@@ -64,7 +70,7 @@ export class CoursesPage {
     return [...courses.filter(course => course.termId === activeId), ...courses.filter(course => course.termId !== activeId)];
   });
   protected readonly selectedCourse = computed(() =>
-    this.courses().find(course => course.id === this.requestedId()) ?? this.listedCourses()[0]);
+    this.courses().find(course => course.id === this.requestedId()));
   protected readonly selectedTerm = computed(() => this.termsById().get(this.selectedCourse()?.termId ?? ''));
   protected readonly reportTerm = computed(() => this.selectedTerm() ?? this.activeTerm() ?? this.terms()[0]);
   private readonly selection = computed(() => ({
@@ -95,6 +101,7 @@ export class CoursesPage {
 
   constructor() {
     this.load();
+    afterRenderEffect(() => this.courseHeading()?.nativeElement.focus());
   }
 
   protected load(): void {
@@ -137,7 +144,41 @@ export class CoursesPage {
     const exists = this.courses().some(course => course.id === saved.id);
     this.courses.update(courses => exists ? courses.map(course => course.id === saved.id ? saved : course) : [...courses, saved]);
     this.notice.set(exists ? 'Se guardaron los cambios del curso.' : 'Se creó el curso.');
-    void this.router.navigate([], { relativeTo: this.route, queryParams: { course: saved.id }, replaceUrl: true });
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { course: saved.id } });
+  }
+
+  protected openDelete(course: Course): void {
+    const term = this.selectedTerm();
+    if (!term || term.archived) return;
+    this.pendingDeletion.set(course);
+    this.deleteError.set('');
+    this.deleteDialog().nativeElement.showModal();
+  }
+
+  protected closeDelete(event?: Event): void {
+    event?.preventDefault();
+    if (!this.deleting()) this.deleteDialog().nativeElement.close();
+  }
+
+  protected confirmDelete(): void {
+    const course = this.pendingDeletion();
+    const dialog = this.deleteDialog().nativeElement;
+    if (!course || !dialog.open || this.deleting()) return;
+    this.deleting.set(true);
+    this.deleteError.set('');
+    this.service.deleteCourse(course.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.deleting.set(false)),
+    ).subscribe({
+      next: () => {
+        dialog.close();
+        this.courses.update(courses => courses.filter(item => item.id !== course.id));
+        this.notice.set(`Se eliminó el curso ${course.name}.`);
+        this.pageHeading().nativeElement.focus();
+        void this.router.navigate(['/courses'], { replaceUrl: true });
+      },
+      error: error => this.deleteError.set(apiErrorMessage(error, 'No se pudo eliminar el curso.')),
+    });
   }
 
   protected editEvaluation(category: Category, evaluation?: Evaluation): void {

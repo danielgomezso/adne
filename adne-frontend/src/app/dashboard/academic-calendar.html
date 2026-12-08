@@ -1,6 +1,7 @@
 <div class="month-bar">
   <h3 id="calendar-month" aria-live="polite">{{ monthLabel() }}</h3>
   <div class="month-controls">
+    <button type="button" class="secondary-button today-button" (click)="selectDay(today())">Hoy</button>
     <button type="button" class="month-button" aria-label="Mes anterior" [disabled]="!canGoBack()" (click)="moveMonth(-1)">‹</button>
     <button type="button" class="month-button" aria-label="Mes siguiente" [disabled]="!canGoForward()" (click)="moveMonth(1)">›</button>
   </div>
@@ -18,14 +19,18 @@
     @for (week of weeks(); track $index) {
       <tr>
         @for (day of week; track $index) {
-          <td>
+          <td [class.in-term]="day?.inTerm">
             @if (day) {
-              <button type="button" class="day" [class.in-term]="day.inTerm"
+              <button type="button" class="day"
                 [attr.aria-label]="day.label" [attr.aria-pressed]="selectedDay() === day.key"
                 [attr.aria-current]="today() === day.key ? 'date' : null"
                 (click)="selectDay(day.key)">
-                <span>{{ day.number }}</span>
-                @if (day.hasEntries) { <span class="entry-dot" aria-hidden="true"></span> }
+                <span class="day-number">{{ day.number }}</span>
+                <span class="day-markers" aria-hidden="true">
+                  @if (day.hasHoliday) { <span class="marker holiday-marker">F</span> }
+                  @if (day.hasEvaluations) { <span class="marker evaluation-marker">E</span> }
+                  @if (day.hasTasks) { <span class="marker task-marker">T</span> }
+                </span>
               </button>
             }
           </td>
@@ -34,12 +39,25 @@
     }
   </tbody>
 </table>
-<p class="legend"><span class="entry-dot" aria-hidden="true"></span> Día con evaluaciones o tareas</p>
+<div class="calendar-legend">
+  <h4 id="calendar-legend">Leyenda del calendario</h4>
+  <ul class="legend" aria-labelledby="calendar-legend">
+    <li><span class="legend-swatch term-swatch" aria-hidden="true"></span> Periodo lectivo</li>
+    <li><span class="legend-swatch today-swatch" aria-hidden="true"></span> Hoy</li>
+    <li><span class="legend-swatch selected-swatch" aria-hidden="true"></span> Día seleccionado</li>
+    <li><span class="marker holiday-marker" aria-hidden="true">F</span> Feriado nacional de Costa Rica</li>
+    <li><span class="marker evaluation-marker" aria-hidden="true">E</span> Evaluación</li>
+    <li><span class="marker task-marker" aria-hidden="true">T</span> Tarea no evaluada</li>
+  </ul>
+</div>
 
 <div class="day-detail">
   @if (selectedDay(); as day) {
     <div aria-live="polite">
       <h3>{{ formatDay(day) }}</h3>
+      @for (holiday of selectedHolidays(); track holiday) {
+        <p class="holiday-detail"><span class="marker holiday-marker" aria-hidden="true">F</span> Feriado · {{ holiday }}</p>
+      }
       @if (selectedEntries().length) {
         <ul class="entry-list">
           @for (entry of selectedEntries(); track entry.id) {
