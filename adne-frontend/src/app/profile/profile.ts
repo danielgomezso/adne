@@ -6,10 +6,11 @@ import { apiErrorMessage } from '../core/api-error';
 import { AuthService } from '../core/auth.service';
 import { Profile, ProfileInput } from '../core/models';
 import { AcademicHeader } from '../layout/academic-header';
+import { MiniGames } from './mini-games/mini-games';
 
 @Component({
   selector: 'app-profile',
-  imports: [AcademicHeader, ReactiveFormsModule],
+  imports: [AcademicHeader, MiniGames, ReactiveFormsModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

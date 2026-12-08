@@ -1,0 +1,60 @@
+.board-info { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-3); }
+.turn { font-weight: var(--font-weight-bold); }
+.score { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--font-size-sm); }
+.score div { display: flex; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-input); background: var(--color-surface-muted); }
+.score dd, .column-number { font-weight: var(--font-weight-semibold); font-variant-numeric: var(--font-numeric); }
+.tic-tac-toe, .connect-four { display: grid; gap: var(--space-1); margin-block: var(--space-3); }
+.tic-tac-toe { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 16rem; }
+.square {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-teal-deep);
+  border-radius: var(--radius-button);
+  background: var(--color-surface-muted);
+}
+.square:hover:not([aria-disabled="true"]) { background: var(--color-border-subtle); }
+.mark {
+  display: grid;
+  place-items: center;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-cyan-bright);
+  color: var(--color-teal-deep);
+  font-size: clamp(1.25rem, 7vw, 2rem);
+  font-weight: var(--font-weight-bold);
+}
+.mark-o { background: var(--color-teal-deep); color: var(--color-teal-mid); }
+.connect-four {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: min(100%, 27rem);
+  padding: var(--space-2);
+  background: var(--color-teal-deep);
+  border-radius: var(--radius-card);
+}
+.column {
+  display: grid;
+  justify-items: stretch;
+  align-content: start;
+  gap: var(--space-1);
+  padding: 2px;
+  border-radius: var(--radius-button);
+  color: var(--color-white);
+}
+.column:hover:not([aria-disabled="true"]) { background: color-mix(in srgb, var(--color-white) 20%, var(--color-teal-deep)); }
+.column:focus-visible { outline-color: var(--color-focus-on-dark); outline-offset: 0; }
+.column-number { font-size: var(--font-size-sm); }
+.disc {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+  color: var(--color-teal-deep);
+  font-weight: var(--font-weight-bold);
+  font-size: clamp(.75rem, 4vw, 1.2rem);
+}
+.disc-x { background: var(--color-cyan-bright); }
+.disc-o { background: var(--color-teal-mid); }
+.column[aria-disabled="true"], .square[aria-disabled="true"] { cursor: default; }

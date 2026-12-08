@@ -1,0 +1,19 @@
+<section class="games-card" aria-labelledby="mini-games-title">
+  <h2 id="mini-games-title">Pausa Activa — Mini-juegos</h2>
+  <div class="game-tabs" role="tablist" aria-label="Mini-juegos">
+    @for (game of games; track game.id) {
+      <button type="button" role="tab" [id]="'game-tab-' + game.id" [attr.aria-controls]="'game-panel-' + game.id"
+        [attr.aria-selected]="active() === $index" [tabIndex]="active() === $index ? 0 : -1"
+        (click)="active.set($index)" (keydown)="moveTab($event, $index)">{{ game.name }}</button>
+    }
+  </div>
+  <div id="game-panel-runner" role="tabpanel" aria-labelledby="game-tab-runner" [hidden]="active() !== 0">
+    @if (active() === 0) { <adne-dino-runner [studentId]="studentId()" /> }
+  </div>
+  <div id="game-panel-tic-tac-toe" role="tabpanel" aria-labelledby="game-tab-tic-tac-toe" [hidden]="active() !== 1">
+    <adne-board-game kind="tic-tac-toe" />
+  </div>
+  <div id="game-panel-connect-four" role="tabpanel" aria-labelledby="game-tab-connect-four" [hidden]="active() !== 2">
+    <adne-board-game kind="connect-four" />
+  </div>
+</section>
