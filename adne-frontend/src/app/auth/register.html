@@ -1,0 +1,60 @@
+<section class="auth-content" aria-labelledby="register-title">
+  <header class="panel-header">
+    <h1 id="register-title">Crear una cuenta</h1>
+    <p>Registra tus datos de estudiante para comenzar.</p>
+  </header>
+  <form #formElement class="form-stack" [formGroup]="form" (ngSubmit)="submit(formElement)" novalidate>
+    <div class="form-field">
+      <label for="full-name">Nombre completo</label>
+      <input id="full-name" name="name" formControlName="fullName" autocomplete="name" maxlength="160"
+        placeholder="Tu nombre y apellidos" [attr.aria-invalid]="invalid('fullName')"
+        [attr.aria-describedby]="invalid('fullName') ? 'name-error' : null" required />
+      @if (invalid('fullName')) { <p id="name-error" class="field-error">Escribe tu nombre completo.</p> }
+    </div>
+    <div class="field-grid">
+      <div class="form-field">
+        <label for="student-number">Carné universitario</label>
+        <input id="student-number" name="username" formControlName="studentNumber" autocomplete="username" maxlength="40"
+          autocapitalize="characters" spellcheck="false" placeholder="Ej. A12345" [attr.aria-invalid]="invalid('studentNumber')"
+          [attr.aria-describedby]="invalid('studentNumber') ? 'number-error' : null" required />
+        @if (invalid('studentNumber')) {
+          <p id="number-error" class="field-error">Usa letras o números. Después del primer carácter también puedes usar punto, guion o guion bajo.</p>
+        }
+      </div>
+      <div class="form-field">
+        <label for="passing-grade">Nota para aprobar</label>
+        <div class="input-wrap grade-wrap">
+          <input id="passing-grade" name="passing-grade" type="number" min="0" max="100" step="0.01" formControlName="defaultPassingGrade"
+            [attr.aria-invalid]="invalid('defaultPassingGrade')" [attr.aria-describedby]="invalid('defaultPassingGrade') ? 'grade-error' : 'grade-scale'" required />
+          <span id="grade-scale">/ 100</span>
+        </div>
+        @if (invalid('defaultPassingGrade')) {
+          <p id="grade-error" class="field-error">Ingresa una nota de 0 a 100 con hasta dos decimales.</p>
+        }
+      </div>
+    </div>
+    <div class="form-field">
+      <label for="register-email">Correo electrónico</label>
+      <input id="register-email" name="email" type="email" formControlName="email" autocomplete="email" maxlength="254"
+        autocapitalize="none" spellcheck="false" placeholder="nombre@universidad.edu" [attr.aria-invalid]="invalid('email')"
+        [attr.aria-describedby]="invalid('email') ? 'email-error' : null" required />
+      @if (invalid('email')) { <p id="email-error" class="field-error">Escribe un correo electrónico válido.</p> }
+    </div>
+    <div class="form-field">
+      <label for="register-password">Contraseña</label>
+      <adne-password-input inputId="register-password" autocomplete="new-password" placeholder="Al menos 8 caracteres"
+        [control]="fields.password" [invalid]="invalid('password')" [description]="invalid('password') ? 'register-password-error' : null" />
+      @if (invalid('password')) {
+        <p id="register-password-error" class="field-error">
+          {{ fields.password.hasError('byteLimit') ? 'Acorta la contraseña. El límite es de 72 bytes.' : 'Usa al menos 8 caracteres e incluye un carácter distinto de un espacio.' }}
+        </p>
+      }
+    </div>
+    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+    <button type="submit" class="primary-button" [disabled]="pending()" [attr.aria-busy]="pending()">
+      {{ pending() ? 'Creando cuenta…' : 'Crear cuenta' }}
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </button>
+  </form>
+  <p class="auth-switch">¿Ya tienes cuenta? <a class="text-link" routerLink="/login" queryParamsHandling="preserve">Inicia sesión</a></p>
+</section>

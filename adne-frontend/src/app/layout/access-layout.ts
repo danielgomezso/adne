@@ -1,0 +1,14 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { HealthService } from '../core/health.service';
+
+@Component({
+  selector: 'adne-access-layout',
+  imports: [RouterLink, RouterOutlet],
+  templateUrl: './access-layout.html',
+  styleUrl: './access-layout.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AccessLayout {
+  protected readonly health = inject(HealthService);
+}

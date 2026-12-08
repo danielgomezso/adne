@@ -1,0 +1,103 @@
+:host {
+  display: block;
+}
+
+svg {
+  width: 1.16rem;
+  height: 1.16rem;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap .leading-icon {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.input-wrap:has(.leading-icon) input {
+  padding-inline-start: 2.85rem;
+}
+
+.password-wrap input {
+  padding-inline-end: 3.2rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: var(--space-1);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-button);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: var(--color-surface-muted);
+}
+
+.grade-wrap input {
+  padding-inline-end: 4rem;
+  font-variant-numeric: var(--font-numeric);
+}
+
+.grade-wrap span {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: var(--font-numeric);
+}
+
+.primary-button,
+.demo-button {
+  width: 100%;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border-subtle);
+}
+
+.auth-switch {
+  margin-block: var(--space-6) 0;
+  text-align: center;
+  font-size: var(--font-size-sm);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}

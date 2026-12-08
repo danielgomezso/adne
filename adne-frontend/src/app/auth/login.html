@@ -1,0 +1,46 @@
+<section class="auth-content" aria-labelledby="login-title">
+  <header class="panel-header">
+    <h1 id="login-title">Iniciar sesión</h1>
+    <p>Ingresa con tu cuenta de estudiante.</p>
+  </header>
+  <form #formElement class="form-stack" [formGroup]="form" (ngSubmit)="submit(formElement)" novalidate>
+    <div class="form-field">
+      <label for="login-identifier">Carné o correo electrónico</label>
+      <div class="input-wrap">
+        <svg class="leading-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+        </svg>
+        <input id="login-identifier" name="username" type="text" formControlName="identifier" autocomplete="username"
+          autocapitalize="none" spellcheck="false" placeholder="Tu carné o correo electrónico" maxlength="254"
+          [attr.aria-invalid]="fields.identifier.touched && fields.identifier.invalid"
+          [attr.aria-describedby]="fields.identifier.touched && fields.identifier.invalid ? 'identifier-error' : null" required />
+      </div>
+      @if (fields.identifier.touched && fields.identifier.invalid) {
+        <p id="identifier-error" class="field-error">Escribe tu carné o correo electrónico.</p>
+      }
+    </div>
+    <div class="form-field">
+      <label for="login-password">Contraseña</label>
+      <adne-password-input inputId="login-password" autocomplete="current-password" placeholder="Tu contraseña"
+        [control]="fields.password" [invalid]="fields.password.touched && fields.password.invalid"
+        [description]="fields.password.touched && fields.password.invalid ? 'password-error' : null" />
+      @if (fields.password.touched && fields.password.invalid) {
+        <p id="password-error" class="field-error">
+          {{ fields.password.hasError('maxlength') ? 'La contraseña admite hasta 72 caracteres.' : 'Escribe tu contraseña.' }}
+        </p>
+      }
+    </div>
+    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+    <button type="submit" class="primary-button" [disabled]="!!pending()" [attr.aria-busy]="pending() === 'login'">
+      {{ pending() === 'login' ? 'Iniciando sesión…' : 'Iniciar sesión' }}
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </button>
+  </form>
+  <div class="auth-divider"><span>o</span></div>
+  <button type="button" class="secondary-button demo-button" (click)="signIn('demo')" [disabled]="!!pending()"
+    [attr.aria-busy]="pending() === 'demo'">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 9 9-5 9 5-9 5-9-5Zm4 3v5c3 2.7 7 2.7 10 0v-5m4-3v7"/></svg>
+    {{ pending() === 'demo' ? 'Abriendo cuenta Demo…' : 'Probar Cuenta Demo' }}
+  </button>
+  <p class="auth-switch">¿Aún no tienes cuenta? <a class="text-link" routerLink="/register" queryParamsHandling="preserve">Regístrate</a></p>
+</section>

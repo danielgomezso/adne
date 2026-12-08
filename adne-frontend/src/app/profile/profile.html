@@ -1,0 +1,142 @@
+<header class="account-header">
+  <div class="account-bar">
+    <div class="wordmark">
+      <img src="assets/brand/adne-logotipo.png" alt="ADNE · Administrador de Notas de Estudiantes" width="1200" height="896">
+    </div>
+    <div class="account-actions">
+      <span class="account-location">Mi perfil</span>
+      <button class="sign-out" type="button" (click)="logout()">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H5v16h5M9 12h12m-5-5 5 5-5 5"/></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="profile-main">
+  <div class="page-heading">
+    <h1>Mi perfil</h1>
+    <p>Administra tus datos personales y preferencias académicas.</p>
+  </div>
+
+  @if (state() === 'loading') {
+    <div class="load-panel" role="status">Cargando tu perfil…</div>
+  } @else if (state() === 'error') {
+    <div class="load-panel">
+      <p role="alert">{{ loadFailure() }}</p>
+      <button class="secondary-button" type="button" (click)="load()">Volver a intentar</button>
+    </div>
+  } @else if (profile(); as account) {
+    <div class="account-grid">
+      <aside class="student-card" aria-label="Ficha del estudiante">
+        <div class="identity">
+          <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+          <h2>{{ account.fullName }}</h2>
+          <p>{{ account.demo ? 'Cuenta Demo' : 'Cuenta de estudiante' }}</p>
+        </div>
+        <div class="grade-summary">
+          <span>Nota mínima de aprobación</span>
+          <p>{{ account.defaultPassingGrade.toLocaleString('es-CR') }} <small>/ 100</small></p>
+        </div>
+        @if (account.demo) {
+          <p class="demo-note">Tus cambios se guardan en una copia privada durante esta sesión de prueba.</p>
+        }
+      </aside>
+
+      <div class="profile-content">
+        @if (loadFailure()) {
+          <div class="refresh-notice">
+            <p role="alert">{{ loadFailure() }} Se muestran los últimos datos disponibles.</p>
+            <button class="text-link" type="button" (click)="load()">Reintentar</button>
+          </div>
+        }
+        <form #editor class="editor-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="card-heading">
+            <span class="heading-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg>
+            </span>
+            <h2>Datos personales</h2>
+          </div>
+          <div class="personal-fields">
+            <div class="form-field wide-field">
+              <label for="profile-name">Nombre completo</label>
+              <input id="profile-name" formControlName="fullName" autocomplete="name" maxlength="160" required
+                [readonly]="!!busy()" [attr.aria-invalid]="invalid('fullName')" [attr.aria-describedby]="invalid('fullName') ? 'profile-name-error' : null">
+              @if (invalid('fullName')) { <span id="profile-name-error" class="form-error">Ingresa tu nombre completo.</span> }
+            </div>
+            <div class="form-field wide-field">
+              <label for="profile-email">Correo electrónico</label>
+              <input id="profile-email" formControlName="email" type="email" autocomplete="email" maxlength="254" required
+                [readonly]="!!busy()" [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="invalid('email') ? 'profile-email-error' : null">
+              @if (invalid('email')) { <span id="profile-email-error" class="form-error">Ingresa un correo electrónico válido.</span> }
+            </div>
+            <div class="form-field">
+              <label for="profile-number">Carné universitario</label>
+              <input id="profile-number" formControlName="studentNumber" autocomplete="off" autocapitalize="characters" maxlength="40" required
+                [readonly]="!!busy()" [attr.aria-invalid]="invalid('studentNumber')" [attr.aria-describedby]="invalid('studentNumber') ? 'profile-number-error' : null">
+              @if (invalid('studentNumber')) { <span id="profile-number-error" class="form-error">Empieza con una letra o un número. También puedes usar puntos, guiones y guiones bajos.</span> }
+            </div>
+            <div class="form-field">
+              <label for="profile-id">Cédula <span class="optional">(opcional)</span></label>
+              <input id="profile-id" formControlName="nationalId" autocomplete="off" maxlength="40"
+                [readonly]="!!busy()" [attr.aria-invalid]="invalid('nationalId')" [attr.aria-describedby]="invalid('nationalId') ? 'profile-id-error' : null">
+              @if (invalid('nationalId')) { <span id="profile-id-error" class="form-error">Usa como máximo 40 caracteres.</span> }
+            </div>
+          </div>
+
+          <div class="preferences">
+            <div class="card-heading">
+              <span class="heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 8.5 12 4l9 4.5L12 13zM6.5 11v5c3.5 2.5 7.5 2.5 11 0v-5M21 9v6"/></svg>
+              </span>
+              <h2>Preferencias académicas</h2>
+            </div>
+            <div class="grade-field form-field">
+              <label for="profile-grade">Nota mínima de aprobación</label>
+              <div class="grade-entry">
+                <input id="profile-grade" type="number" formControlName="defaultPassingGrade" min="0" max="100" step="0.01" required
+                  [readonly]="!!busy()" [attr.aria-invalid]="invalid('defaultPassingGrade')" [attr.aria-describedby]="invalid('defaultPassingGrade') ? 'grade-error grade-help' : 'grade-help'">
+                <span aria-hidden="true">/ 100</span>
+              </div>
+              <span id="grade-help" class="field-note">Se aplicará al crear nuevos cursos.</span>
+              @if (invalid('defaultPassingGrade')) { <span id="grade-error" class="form-error">Ingresa un valor entre 0 y 100 con hasta dos decimales.</span> }
+            </div>
+          </div>
+
+          <div class="save-row">
+            <div class="save-status">
+              @if (refreshing()) { <p role="status">Actualizando el perfil…</p> }
+              @if (failure()) { <p role="alert" class="form-error">{{ failure() }}</p> }
+              <p role="status">{{ feedback() }}</p>
+            </div>
+            <button class="primary-button" type="submit" [disabled]="!!busy() || form.pristine">
+              {{ busy() === 'save' ? 'Guardando…' : 'Guardar cambios' }}
+            </button>
+          </div>
+        </form>
+
+        <section class="danger-card" aria-labelledby="danger-heading">
+          <div>
+            <h2 id="danger-heading">Zona de peligro</h2>
+            <p>Elimina el historial académico y restablece las preferencias de tu cuenta.</p>
+          </div>
+          <button #resetTrigger class="secondary-button" type="button" [disabled]="busy() === 'save'" (click)="openReset()">Reiniciar cuenta</button>
+        </section>
+      </div>
+    </div>
+  }
+</main>
+
+<dialog #resetDialog class="reset-dialog" aria-labelledby="reset-heading" aria-describedby="reset-detail"
+  (cancel)="cancelReset($event)" (close)="returnFocus()">
+  <h2 id="reset-heading">¿Reiniciar toda la cuenta?</h2>
+  <p id="reset-detail">Se eliminarán tus carreras, ciclos, cursos, rubros y evaluaciones. Se borrará tu cédula y la nota mínima volverá a 70. Conservarás tu acceso a ADNE.</p>
+  <p><strong>Esta acción es permanente.</strong></p>
+  @if (resetFailure()) { <p role="alert" class="form-error">{{ resetFailure() }}</p> }
+  <div class="dialog-actions">
+    <button class="secondary-button" type="button" autofocus [disabled]="!!busy()" (click)="cancelReset()">Cancelar</button>
+    <button class="confirm-button" type="button" [disabled]="!!busy()" (click)="reset()">
+      {{ busy() === 'reset' ? 'Reiniciando…' : 'Sí, reiniciar cuenta' }}
+    </button>
+  </div>
+</dialog>
