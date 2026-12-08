@@ -76,11 +76,7 @@
                   <h3 id="progress-heading">Progreso del curso</h3>
                   <p>Nota mínima para aprobar <strong>{{ formatNumber(course.passingGrade) }} / 100</strong></p>
                 </div>
-                <div class="progress-track" aria-hidden="true">
-                  <span class="earned" [style.width.%]="result.earned"></span>
-                  <span class="lost" [style.width.%]="result.lost"></span>
-                  <span class="remaining" [style.width.%]="result.pending"></span>
-                </div>
+                <adne-course-progress-chart [progress]="result" />
                 <dl class="progress-legend">
                   <div><dt><span class="swatch earned" aria-hidden="true"></span> Ganado</dt><dd>{{ formatNumber(result.earned) }} %</dd></div>
                   <div><dt><span class="swatch lost" aria-hidden="true"></span> Perdido</dt><dd>{{ formatNumber(result.lost) }} %</dd></div>
