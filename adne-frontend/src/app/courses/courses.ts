@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
+import { CourseProgressChart } from './course-progress-chart';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -21,7 +22,7 @@ type DetailState =
 
 @Component({
   selector: 'adne-courses',
-  imports: [AcademicHeader, CourseEditor, EvaluationEditor, ReactiveFormsModule, RouterLink],
+  imports: [AcademicHeader, CourseEditor, CourseProgressChart, EvaluationEditor, ReactiveFormsModule, RouterLink],
   templateUrl: './courses.html',
   styleUrl: './courses.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
