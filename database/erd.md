@@ -2,7 +2,7 @@
 
 Cada curso pertenece a una carrera y a un ciclo del mismo estudiante. Las dos claves foráneas compuestas de `courses` incluyen `student_id`. En las tablas `degrees` y `academic_terms`, el par `(id, student_id)` cuenta con una restricción de unicidad para validar estas referencias.
 
-[Ver el diagrama en SVG](erd.svg)
+[Ver el diagrama en SVG](erd.svg) · [Ver el diagrama en PNG de alta resolución](erd.png)
 
 ```mermaid
 erDiagram
