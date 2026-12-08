@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../core/auth.service';
@@ -18,7 +19,7 @@ describe('Student profile', () => {
     const updated = { ...student, fullName: 'Daniela Mora Solís' };
     const updateProfile = vi.fn(() => of(updated));
     TestBed.configureTestingModule({
-      providers: [{ provide: AuthService, useValue: { profile: signal(student), loadProfile, updateProfile } }],
+      providers: [provideRouter([]), { provide: AuthService, useValue: { profile: signal(student), loadProfile, updateProfile } }],
     });
     const fixture = TestBed.createComponent(ProfilePage);
     fixture.detectChanges();
@@ -47,7 +48,7 @@ describe('Student profile', () => {
     const response = new Subject<Profile>();
     const resetAccount = vi.fn(() => response);
     TestBed.configureTestingModule({
-      providers: [{ provide: AuthService, useValue: { profile: signal(student), loadProfile: () => of(student), resetAccount } }],
+      providers: [provideRouter([]), { provide: AuthService, useValue: { profile: signal(student), loadProfile: () => of(student), resetAccount } }],
     });
     const fixture = TestBed.createComponent(ProfilePage);
     fixture.detectChanges();

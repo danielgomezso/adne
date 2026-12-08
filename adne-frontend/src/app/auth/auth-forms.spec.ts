@@ -32,7 +32,7 @@ describe('Student authentication forms', () => {
     expect(auth.login).not.toHaveBeenCalled();
     response.next();
     response.complete();
-    expect(navigate).toHaveBeenCalledWith('/profile', { replaceUrl: true });
+    expect(navigate).toHaveBeenCalledWith('/dashboard', { replaceUrl: true });
   });
 
   it('validates the password byte limit and sends the default passing grade', () => {

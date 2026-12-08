@@ -2,8 +2,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 export function continueToAccount(router: Router, route: ActivatedRoute): void {
   const destination = route.snapshot.queryParamMap.get('returnUrl');
-  const internalProfile = destination && /^\/profile(?:[?#].*)?$/.test(destination);
-  void router.navigateByUrl(internalProfile ? destination : '/profile', { replaceUrl: true });
+  const accountPath = destination && /^\/(dashboard|profile)(?:[?#].*)?$/.test(destination);
+  void router.navigateByUrl(accountPath ? destination : '/dashboard', { replaceUrl: true });
 }
 
 export function focusInvalidField(form: HTMLFormElement): void {

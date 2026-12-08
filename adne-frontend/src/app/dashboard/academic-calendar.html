@@ -1,0 +1,60 @@
+<div class="month-bar">
+  <h3 id="calendar-month" aria-live="polite">{{ monthLabel() }}</h3>
+  <div class="month-controls">
+    <button type="button" class="month-button" aria-label="Mes anterior" [disabled]="!canGoBack()" (click)="moveMonth(-1)">‹</button>
+    <button type="button" class="month-button" aria-label="Mes siguiente" [disabled]="!canGoForward()" (click)="moveMonth(1)">›</button>
+  </div>
+</div>
+
+<table aria-labelledby="calendar-month">
+  <thead>
+    <tr>
+      @for (weekday of weekdays; track weekday) {
+        <th scope="col" [attr.aria-label]="weekday">{{ weekday.slice(0, 3) }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (week of weeks(); track $index) {
+      <tr>
+        @for (day of week; track $index) {
+          <td>
+            @if (day) {
+              <button type="button" class="day" [class.in-term]="day.inTerm"
+                [attr.aria-label]="day.label" [attr.aria-pressed]="selectedDay() === day.key"
+                [attr.aria-current]="today() === day.key ? 'date' : null"
+                (click)="selectDay(day.key)">
+                <span>{{ day.number }}</span>
+                @if (day.evaluationCount) { <span class="evaluation-dot" aria-hidden="true"></span> }
+              </button>
+            }
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+<p class="legend"><span class="evaluation-dot" aria-hidden="true"></span> Día con evaluaciones</p>
+
+<div class="day-detail" aria-live="polite">
+  @if (selectedDay(); as day) {
+    <h3>{{ formatDay(day) }}</h3>
+    @if (selectedEvaluations().length) {
+      <ul class="evaluation-list">
+        @for (evaluation of selectedEvaluations(); track evaluation.id) {
+          <li>
+            <div>
+              <strong>{{ evaluation.title }}</strong>
+              <p>{{ evaluation.courseName }} · {{ evaluation.categoryName }}</p>
+            </div>
+            <span class="evaluation-points">{{ formatPoints(evaluation.earnedPoints, evaluation.totalPoints) }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>No hay evaluaciones programadas para este día.</p>
+    }
+  } @else {
+    <p>Selecciona un día para consultar sus evaluaciones.</p>
+  }
+</div>

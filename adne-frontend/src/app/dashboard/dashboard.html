@@ -1,0 +1,152 @@
+<header class="account-header">
+  <div class="account-bar">
+    <a class="wordmark" routerLink="/dashboard" aria-label="ADNE, inicio">
+      <img src="assets/brand/adne-logotipo.png" alt="" width="1200" height="896">
+    </a>
+    <nav class="account-actions" aria-label="Cuenta">
+      <a class="text-link" routerLink="/profile">Mi perfil</a>
+      <button class="secondary-button" type="button" (click)="logout()">Cerrar sesión</button>
+    </nav>
+  </div>
+</header>
+
+<main class="dashboard">
+  <header class="welcome">
+    <h1>{{ firstName() ? '¡Hola, ' + firstName() + '!' : '¡Hola!' }}</h1>
+    <p>{{ quote() }}</p>
+  </header>
+
+  @if (loadingTerms()) {
+    <p class="card" role="status">Cargando tus ciclos lectivos…</p>
+  } @else if (loadError()) {
+    <section class="card load-error">
+      <p role="alert">{{ loadError() }}</p>
+      <button class="secondary-button" type="button" (click)="loadTerms()">Volver a intentar</button>
+    </section>
+  } @else {
+    @if (canClose() && activeTerm(); as term) {
+      <section class="closing-banner" aria-labelledby="closing-heading">
+        <div>
+          <h2 id="closing-heading">Ya puedes cerrar {{ term.name }}</h2>
+          <p>El cierre está habilitado desde el <time [attr.datetime]="term.endDate">{{ formatDate(term.endDate) }}</time>. Descarga el reporte y archiva el ciclo cuando estés listo.</p>
+        </div>
+        <div class="button-group">
+          <button class="secondary-button" type="button" [disabled]="downloading() || saving()" (click)="downloadReport(term)">
+            {{ downloading() ? 'Preparando PDF…' : 'Descargar PDF' }}
+          </button>
+          <button class="primary-button" type="button" [disabled]="saving()" (click)="openArchive()">Archivar ciclo</button>
+        </div>
+      </section>
+    }
+    <p class="notice" role="status">{{ notice() }}</p>
+    @if (reportError()) { <p class="form-error report-error" role="alert">{{ reportError() }}</p> }
+
+    <div class="dashboard-grid">
+      <section class="card calendar-panel" aria-labelledby="calendar-heading">
+        <div class="card-heading">
+          <h2 id="calendar-heading" #calendarHeading tabindex="-1">Calendario académico</h2>
+          @if (selectedTerm(); as term) {
+            <p>{{ term.name }} @if (term.archived) { <span class="read-only"> · Historial de solo lectura</span> }</p>
+            @if (term.archived && activeTerm(); as active) {
+              <button class="text-link" type="button" (click)="showTerm(active.id)">Ver ciclo activo</button>
+            }
+          }
+        </div>
+        @if (selectedTerm(); as term) {
+          @let detail = details();
+          @if (detail?.status === 'ready') {
+            <adne-academic-calendar [term]="term" [today]="today()" [evaluations]="detail.data.evaluations" />
+            @if (term.archived) {
+              <div class="archived-courses">
+                <h3>Cursos archivados</h3>
+                @if (detail.data.courses.length) {
+                  <ul>
+                    @for (course of detail.data.courses; track course.id) {
+                      <li>{{ course.name }} @if (course.code) { <span>{{ course.code }}</span> }</li>
+                    }
+                  </ul>
+                } @else {
+                  <p>Este ciclo no tiene cursos registrados.</p>
+                }
+              </div>
+            }
+          } @else if (detail?.status === 'error') {
+            <div class="load-error">
+              <p role="alert">{{ detail.message }}</p>
+              <button class="secondary-button" type="button" (click)="retryDetails()">Volver a intentar</button>
+            </div>
+          } @else {
+            <p role="status">Cargando cursos y evaluaciones…</p>
+          }
+        } @else {
+          <p>Configura las fechas de tu primer ciclo para consultar sus evaluaciones aquí.</p>
+        }
+      </section>
+
+      <aside class="cycle-sidebar" aria-label="Ciclos lectivos">
+        <section class="card" aria-labelledby="cycle-heading">
+          <div class="card-heading">
+            <h2 id="cycle-heading">{{ activeTerm() ? 'Ciclo activo' : 'Nuevo ciclo lectivo' }}</h2>
+          </div>
+          <form #editor class="cycle-form" [formGroup]="termForm" (ngSubmit)="saveTerm(editor)" novalidate>
+            <div class="form-field">
+              <label for="term-name">Nombre del ciclo</label>
+              <input id="term-name" formControlName="name" maxlength="120" required [readonly]="saving()" />
+            </div>
+            <div class="form-field">
+              <label for="term-start">Fecha de inicio</label>
+              <input id="term-start" type="date" formControlName="startDate" min="0001-01-01" max="9999-12-31" required [readonly]="saving()" />
+            </div>
+            <div class="form-field">
+              <label for="term-end">Fecha de fin</label>
+              <input id="term-end" type="date" formControlName="endDate" min="0001-01-01" max="9999-12-31" required [readonly]="saving()" />
+            </div>
+            @if (formError()) { <p class="form-error" role="alert">{{ formError() }}</p> }
+            <button class="primary-button" type="submit" [disabled]="saving() || (activeTerm() && termForm.pristine)">
+              {{ saving() ? 'Guardando…' : activeTerm() ? 'Guardar cambios' : 'Crear ciclo' }}
+            </button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="history-heading">
+          <div class="card-heading">
+            <h2 id="history-heading" #historyHeading tabindex="-1">Historial de ciclos</h2>
+          </div>
+          @if (archivedTerms().length) {
+            <ul class="history-list">
+              @for (term of archivedTerms(); track term.id) {
+                <li>
+                  <button class="history-term" type="button" [attr.aria-pressed]="selectedTerm()?.id === term.id"
+                    (click)="showTerm(term.id)">
+                    <strong>{{ term.name }}</strong>
+                    <span>{{ formatDate(term.startDate) }} al {{ formatDate(term.endDate) }}</span>
+                  </button>
+                  @if (selectedTerm()?.id === term.id) {
+                    <button class="text-link" type="button" [disabled]="downloading() || saving()" (click)="downloadReport(term)">
+                      {{ downloading() ? 'Preparando PDF…' : 'Descargar PDF' }}
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>Aún no tienes ciclos archivados.</p>
+          }
+        </section>
+      </aside>
+    </div>
+  }
+</main>
+
+<dialog #archiveDialog class="archive-dialog" aria-labelledby="archive-heading" aria-describedby="archive-message"
+  (cancel)="cancelArchive($event)">
+  <h2 id="archive-heading">¿Archivar el ciclo lectivo?</h2>
+  <p id="archive-message">Los cursos y evaluaciones de {{ activeTerm()?.name }} pasarán al historial de solo lectura.</p>
+  @if (archiveError()) { <p role="alert" class="form-error">{{ archiveError() }}</p> }
+  <div class="button-group">
+    <button class="secondary-button" type="button" autofocus [disabled]="archiving()" (click)="cancelArchive()">Cancelar</button>
+    <button class="primary-button" type="button" [disabled]="archiving()" (click)="archiveTerm()">
+      {{ archiving() ? 'Archivando…' : 'Sí, archivar ciclo' }}
+    </button>
+  </div>
+</dialog>

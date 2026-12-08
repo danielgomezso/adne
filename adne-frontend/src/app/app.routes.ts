@@ -3,7 +3,7 @@ import { authGuard, guestGuard } from './core/auth.guard';
 import { AccessLayout } from './layout/access-layout';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'profile' },
+  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: '', component: AccessLayout, children: [
       { path: 'login', title: 'Iniciar sesión · ADNE', canActivate: [guestGuard],
@@ -12,7 +12,9 @@ export const routes: Routes = [
         loadComponent: () => import('./auth/register').then(page => page.RegisterPage) },
     ],
   },
+  { path: 'dashboard', title: 'Inicio · ADNE', canActivate: [authGuard],
+    loadComponent: () => import('./dashboard/dashboard').then(page => page.DashboardPage) },
   { path: 'profile', title: 'Mi perfil · ADNE', canActivate: [authGuard],
     loadComponent: () => import('./profile/profile').then(page => page.ProfilePage) },
-  { path: '**', redirectTo: 'profile' },
+  { path: '**', redirectTo: 'dashboard' },
 ];

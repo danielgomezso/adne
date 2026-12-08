@@ -7,4 +7,4 @@ export const authGuard: CanActivateFn = (_route, state) =>
   inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 
 export const guestGuard: CanActivateFn = () =>
-  inject(AuthService).accessToken() === null || inject(Router).parseUrl('/profile');
+  inject(AuthService).accessToken() === null || inject(Router).parseUrl('/dashboard');
