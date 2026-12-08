@@ -25,7 +25,7 @@
                 [attr.aria-current]="today() === day.key ? 'date' : null"
                 (click)="selectDay(day.key)">
                 <span>{{ day.number }}</span>
-                @if (day.evaluationCount) { <span class="evaluation-dot" aria-hidden="true"></span> }
+                @if (day.hasEntries) { <span class="entry-dot" aria-hidden="true"></span> }
               </button>
             }
           </td>
@@ -34,27 +34,47 @@
     }
   </tbody>
 </table>
-<p class="legend"><span class="evaluation-dot" aria-hidden="true"></span> Día con evaluaciones</p>
+<p class="legend"><span class="entry-dot" aria-hidden="true"></span> Día con evaluaciones o tareas</p>
 
-<div class="day-detail" aria-live="polite">
+<div class="day-detail">
   @if (selectedDay(); as day) {
-    <h3>{{ formatDay(day) }}</h3>
-    @if (selectedEvaluations().length) {
-      <ul class="evaluation-list">
-        @for (evaluation of selectedEvaluations(); track evaluation.id) {
-          <li>
-            <div>
-              <strong>{{ evaluation.title }}</strong>
-              <p>{{ evaluation.courseName }} · {{ evaluation.categoryName }}</p>
-            </div>
-            <span class="evaluation-points">{{ formatPoints(evaluation.earnedPoints, evaluation.totalPoints) }}</span>
-          </li>
+    <div aria-live="polite">
+      <h3>{{ formatDay(day) }}</h3>
+      @if (selectedEntries().length) {
+        <ul class="entry-list">
+          @for (entry of selectedEntries(); track entry.id) {
+            <li>
+              @if ('courseName' in entry) {
+                <div>
+                  <strong>{{ entry.title }}</strong>
+                  <p>{{ entry.courseName }} · {{ entry.categoryName }}</p>
+                </div>
+                <span class="evaluation-points">{{ formatPoints(entry.earnedPoints, entry.totalPoints) }}</span>
+              } @else {
+                <div>
+                  <strong>{{ entry.title }}</strong>
+                  <p>Tarea no evaluada</p>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>No hay evaluaciones ni tareas programadas para este día.</p>
+      }
+    </div>
+    @if (canAdd()) {
+      <div class="day-actions">
+        @if (hasCourses()) {
+          <button class="primary-button" type="button" (click)="addEvaluation.emit(day)">Agregar evaluación</button>
         }
-      </ul>
-    } @else {
-      <p>No hay evaluaciones programadas para este día.</p>
+        <button [class]="hasCourses() ? 'secondary-button' : 'primary-button'" type="button" (click)="addTask.emit(day)">
+          Agregar tarea no evaluada
+        </button>
+      </div>
+      @if (!hasCourses()) { <p class="action-note">Registra un curso en Cursos para agregar evaluaciones.</p> }
     }
   } @else {
-    <p>Selecciona un día para consultar sus evaluaciones.</p>
+    <p>Selecciona un día para consultar sus evaluaciones y tareas.</p>
   }
 </div>

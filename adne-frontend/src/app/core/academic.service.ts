@@ -25,6 +25,15 @@ export interface CalendarEntry {
   earnedPoints: number | null;
 }
 
+export interface CalendarTaskInput {
+  title: string;
+  dueDate: string;
+}
+
+export interface CalendarTask extends CalendarTaskInput {
+  id: string;
+}
+
 export interface Course {
   id: string;
   degreeId: string;
@@ -58,6 +67,14 @@ export class AcademicService {
 
   listEvaluations(termId: string) {
     return this.http.get<CalendarEntry[]>(this.termUrl(termId) + '/evaluations');
+  }
+
+  listCalendarTasks(termId: string) {
+    return this.http.get<CalendarTask[]>(this.termUrl(termId) + '/tasks');
+  }
+
+  createCalendarTask(termId: string, input: CalendarTaskInput) {
+    return this.http.post<CalendarTask>(this.termUrl(termId) + '/tasks', input);
   }
 
   listCourses(termId?: string) {

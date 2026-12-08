@@ -6,12 +6,15 @@ import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../core/auth.service';
-import type { Term } from '../core/academic.service';
+import type { CalendarEntry, CalendarTask, Course, Term } from '../core/academic.service';
 import { DashboardPage } from './dashboard';
 
 const api = environment.apiUrl;
 const endedTerm: Term = {
   id: 'term', name: 'Primer semestre', startDate: '2024-01-01', endDate: '2024-02-29', archived: false,
+};
+const course: Course = {
+  id: 'course', termId: 'term', degreeId: 'degree', name: 'Cálculo', code: 'MAT101', passingGrade: 70, configuredWeight: 100,
 };
 
 function setup() {
@@ -29,6 +32,12 @@ function setup() {
   return { http, root, refresh };
 }
 
+function loadCalendar(http: HttpTestingController, evaluations: CalendarEntry[], tasks: CalendarTask[] = []) {
+  http.expectOne({ url: api + '/terms/term/evaluations', method: 'GET' }).flush(evaluations);
+  http.expectOne({ url: api + '/terms/term/tasks', method: 'GET' }).flush(tasks);
+  http.expectOne({ url: api + '/courses?termId=term', method: 'GET' }).flush([course]);
+}
+
 describe('Academic dashboard', () => {
   afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
@@ -39,14 +48,11 @@ describe('Academic dashboard', () => {
     const { http, root, refresh } = setup();
     http.expectOne({ url: api + '/terms', method: 'GET' }).flush([endedTerm]);
     refresh();
-    http.expectOne({ url: api + '/terms/term/evaluations', method: 'GET' }).flush([
+    loadCalendar(http, [
       {
         id: 'evaluation', courseId: 'course', courseName: 'Cálculo', categoryId: 'category',
         categoryName: 'Exámenes', title: 'Primer parcial', dueDate: '2024-02-29', totalPoints: 40, earnedPoints: 0,
       },
-    ]);
-    http.expectOne({ url: api + '/courses?termId=term', method: 'GET' }).flush([
-      { id: 'course', termId: 'term', degreeId: 'degree', name: 'Cálculo', code: 'MAT101', passingGrade: 70, configuredWeight: 100 },
     ]);
     refresh();
     expect(root.querySelector('h1')?.textContent).toContain('¡Hola, Daniela!');
@@ -75,6 +81,7 @@ describe('Academic dashboard', () => {
     expect(root.querySelector('.closing-banner')).toBeNull();
     expect(root.querySelector('.history-term')?.textContent).toContain(endedTerm.name);
     expect(root.querySelector('.archived-courses')?.textContent).toContain('MAT101');
+    expect(root.querySelector('.day-actions')).toBeNull();
     expect(root.querySelector('.cycle-form')?.textContent).toContain('Crear ciclo');
   });
 
@@ -102,9 +109,92 @@ describe('Academic dashboard', () => {
     request.flush({ ...request.request.body, id: 'new-term', archived: false });
     refresh();
     http.expectOne(api + '/terms/new-term/evaluations').flush([]);
+    http.expectOne(api + '/terms/new-term/tasks').flush([]);
     http.expectOne(api + '/courses?termId=new-term').flush([]);
     refresh();
     expect(root.querySelector('#cycle-heading')?.textContent).toContain('Ciclo activo');
     expect(root.querySelector('.closing-banner')).toBeNull();
+    expect(root.querySelector('.day-actions')?.textContent).toContain('Agregar tarea no evaluada');
+    expect(root.querySelector('.day-actions')?.textContent).not.toContain('Agregar evaluación');
+  });
+
+  it('creates assessments and ungraded tasks from a selected calendar day', () => {
+    const { http, root, refresh } = setup();
+    http.expectOne(api + '/terms').flush([endedTerm]);
+    refresh();
+    loadCalendar(http, []);
+    refresh();
+    root.querySelector<HTMLButtonElement>('[aria-label="Mes anterior"]')!.click();
+    refresh();
+    const day = root.querySelector<HTMLButtonElement>('.day[aria-label*="15 de enero"]')!;
+    day.click();
+    refresh();
+
+    const clickAction = (label: string) => {
+      const button = Array.from(root.querySelectorAll<HTMLButtonElement>('.day-actions button'))
+        .find(item => item.textContent?.trim() === label)!;
+      button.click();
+      refresh();
+    };
+    const prepareDialog = (selector: string) => {
+      const dialog = root.querySelector<HTMLDialogElement>(selector)!;
+      dialog.showModal = () => { dialog.open = true; };
+      dialog.close = () => { dialog.open = false; };
+      return dialog;
+    };
+    const enter = (selector: string, value: string, event = 'input') => {
+      const field = root.querySelector<HTMLInputElement | HTMLSelectElement>(selector)!;
+      field.value = value;
+      field.dispatchEvent(new Event(event, { bubbles: true }));
+    };
+    const submit = (dialog: HTMLDialogElement) =>
+      dialog.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+
+    const evaluationDialog = prepareDialog('dialog[aria-labelledby="evaluation-editor-title"]');
+    clickAction('Agregar evaluación');
+    expect(evaluationDialog.open).toBe(true);
+    expect(evaluationDialog.querySelector<HTMLInputElement>('#evaluation-date')?.value).toBe('2024-01-15');
+    enter('#evaluation-course', course.id, 'change');
+    http.expectOne(api + '/courses/course/categories').flush([
+      { id: 'category', courseId: 'course', name: 'Exámenes', weight: 100, expectedCount: null },
+    ]);
+    refresh();
+    enter('#evaluation-category', 'category', 'change');
+    enter('#evaluation-title', 'Primer parcial');
+    enter('#evaluation-total', '40');
+    submit(evaluationDialog);
+    const evaluation = http.expectOne({ method: 'POST', url: api + '/courses/course/categories/category/evaluations' });
+    expect(evaluation.request.body).toEqual({ title: 'Primer parcial', dueDate: '2024-01-15', totalPoints: 40, earnedPoints: null });
+    const savedEvaluation = {
+      ...evaluation.request.body, id: 'evaluation', categoryId: 'category', courseId: course.id,
+      courseName: course.name, categoryName: 'Exámenes',
+    };
+    evaluation.flush(savedEvaluation);
+    refresh();
+    loadCalendar(http, [savedEvaluation]);
+    refresh();
+    expect(evaluationDialog.open).toBe(false);
+    expect(root.querySelector('.day-detail')?.textContent).toContain('Pendiente de calificar');
+
+    const taskDialog = prepareDialog('dialog[aria-labelledby="calendar-task-title"]');
+    clickAction('Agregar tarea no evaluada');
+    expect(taskDialog.open).toBe(true);
+    expect(taskDialog.querySelector<HTMLInputElement>('#calendar-task-date')?.value).toBe('2024-01-15');
+    enter('#calendar-task-name', '  Leer capítulo 2  ');
+    submit(taskDialog);
+    const task = http.expectOne({ method: 'POST', url: api + '/terms/term/tasks' });
+    expect(task.request.body).toEqual({ title: 'Leer capítulo 2', dueDate: '2024-01-15' });
+    const savedTask = { ...task.request.body, id: 'task' };
+    task.flush(savedTask);
+    refresh();
+    loadCalendar(http, [savedEvaluation], [savedTask]);
+    refresh();
+
+    expect(taskDialog.open).toBe(false);
+    expect(root.querySelector('.day[aria-pressed="true"]')?.getAttribute('aria-label')).toContain('1 evaluación, 1 tarea no evaluada');
+    const entries = root.querySelector('.entry-list');
+    expect(entries?.textContent).toContain('Leer capítulo 2');
+    expect(entries?.textContent).toContain('Tarea no evaluada');
+    expect(entries?.querySelectorAll('.evaluation-points')).toHaveLength(1);
   });
 });

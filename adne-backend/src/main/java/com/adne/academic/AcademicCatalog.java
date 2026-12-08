@@ -120,6 +120,12 @@ class AcademicCatalog {
         if (outside > 0) {
             throw conflict("Hay evaluaciones fuera de las nuevas fechas del ciclo.");
         }
+        boolean tasksOutside = db.sql("""
+                SELECT EXISTS (SELECT 1 FROM calendar_tasks WHERE term_id = ? AND (due_date < ? OR due_date > ?))
+                """).params(id, input.startDate(), input.endDate()).query(Boolean.class).single();
+        if (tasksOutside) {
+            throw conflict("Hay tareas fuera de las nuevas fechas del ciclo.");
+        }
         db.sql("UPDATE academic_terms SET name = ?, start_date = ?, end_date = ? WHERE student_id = ? AND id = ?")
                 .params(input.name().strip(), input.startDate(), input.endDate(), owner, id).update();
         return term(owner, id);
@@ -144,9 +150,11 @@ class AcademicCatalog {
     void deleteTerm(String owner, String id) {
         accounts.lockForWrite(owner);
         openTerm(owner, id);
-        int courses = db.sql("SELECT COUNT(*) FROM courses WHERE student_id = ? AND term_id = ?")
-                .params(owner, id).query(Integer.class).single();
-        if (courses > 0) {
+        boolean hasEntries = db.sql("""
+                SELECT EXISTS (SELECT 1 FROM courses WHERE student_id = ? AND term_id = ?)
+                    OR EXISTS (SELECT 1 FROM calendar_tasks WHERE term_id = ?)
+                """).params(owner, id, id).query(Boolean.class).single();
+        if (hasEntries) {
             throw conflict("Solo se pueden eliminar ciclos vacíos.");
         }
         db.sql("DELETE FROM academic_terms WHERE student_id = ? AND id = ?").params(owner, id).update();
@@ -161,6 +169,25 @@ class AcademicCatalog {
                 JOIN evaluations e ON e.category_id = a.id
                 WHERE c.student_id = ? AND c.term_id = ? ORDER BY e.due_date, c.name, e.title, e.id
                 """).params(owner, id).query(CalendarEntry.class).list();
+    }
+
+    List<CalendarTask> calendarTasks(String owner, String termId) {
+        term(owner, termId);
+        return db.sql("SELECT id, title, due_date FROM calendar_tasks WHERE term_id = ? ORDER BY due_date, title, id")
+                .param(termId).query(CalendarTask.class).list();
+    }
+
+    @Transactional
+    CalendarTask createCalendarTask(String owner, String termId, CalendarTaskInput input) {
+        accounts.lockForWrite(owner);
+        var term = openTerm(owner, termId);
+        if (input.dueDate().isBefore(term.startDate()) || input.dueDate().isAfter(term.endDate())) {
+            throw invalid("La fecha de la tarea debe estar dentro del ciclo lectivo.");
+        }
+        var task = new CalendarTask(UUID.randomUUID().toString(), input.title().strip(), input.dueDate());
+        db.sql("INSERT INTO calendar_tasks (id, term_id, title, due_date) VALUES (?, ?, ?, ?)")
+                .params(task.id(), termId, task.title(), task.dueDate()).update();
+        return task;
     }
 
     private static void validateDates(TermInput input) {

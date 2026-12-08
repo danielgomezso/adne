@@ -1,9 +1,45 @@
 <dialog #dialog class="editor" aria-labelledby="evaluation-editor-title" (cancel)="close(dialog, $event)">
   <h2 id="evaluation-editor-title">{{ context()?.evaluation ? 'Editar evaluación' : 'Nueva evaluación' }}</h2>
-  <p class="editor-context">{{ context()?.category?.name }}</p>
+  <p class="editor-context">{{ context()?.category?.name ?? context()?.term?.name }}</p>
 
   <form [formGroup]="form" (ngSubmit)="save()" class="form-stack" novalidate>
     <fieldset class="form-stack" [disabled]="pending()">
+      @if (context()?.courses; as courses) {
+        <div class="field-grid">
+          <div class="form-field">
+            <label for="evaluation-course">Curso</label>
+            <select #course id="evaluation-course" required [value]="courseId()"
+              [attr.aria-invalid]="submitted() && !courseId()" (change)="selectCourse(course.value)">
+              <option value="">Selecciona un curso</option>
+              @for (item of courses; track item.id) {
+                <option [value]="item.id">{{ item.name }}{{ item.code ? ' · ' + item.code : '' }}</option>
+              }
+            </select>
+            @if (submitted() && !courseId()) { <p class="field-note">Selecciona el curso de la evaluación.</p> }
+          </div>
+          <div class="form-field">
+            <label for="evaluation-category">Rubro</label>
+            <select #rubric id="evaluation-category" required [value]="categoryId()"
+              [disabled]="!categories().length" [attr.aria-invalid]="submitted() && categories().length > 0 && !categoryId()"
+              (change)="categoryId.set(rubric.value)">
+              <option value="">Selecciona un rubro</option>
+              @for (item of categories(); track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
+            @if (loadingCategories()) {
+              <p class="field-note" role="status">Cargando rubros…</p>
+            } @else if (categoryError()) {
+              <p class="field-note" role="alert">{{ categoryError() }}</p>
+              <button class="text-link field-note" type="button" (click)="selectCourse(courseId())">Volver a intentar</button>
+            } @else if (courseId() && !categories().length) {
+              <p class="field-note">Configura un rubro en Cursos para registrar la evaluación.</p>
+            } @else if (submitted() && categories().length && !categoryId()) {
+              <p class="field-note">Selecciona el rubro de la evaluación.</p>
+            }
+          </div>
+        </div>
+      }
       <div class="form-field">
         <label for="evaluation-title">Nombre de la evaluación</label>
         <input id="evaluation-title" formControlName="title" maxlength="160" required autofocus

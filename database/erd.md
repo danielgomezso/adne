@@ -10,6 +10,7 @@ erDiagram
     students ||--o{ academic_terms : organiza
     degrees ||--o{ courses : agrupa
     academic_terms ||--o{ courses : contiene
+    academic_terms ||--o{ calendar_tasks : programa
     courses ||--o{ assessment_categories : pondera
     assessment_categories ||--o{ evaluations : incluye
 
@@ -69,6 +70,13 @@ erDiagram
         DECIMAL total_points "DECIMAL(10,2)"
         DECIMAL earned_points "DECIMAL(10,2) · opcional"
     }
+
+    calendar_tasks {
+        VARCHAR(36) id PK
+        VARCHAR(36) term_id FK
+        VARCHAR(160) title
+        DATE due_date
+    }
 ```
 
-Una línea expresa una relación de uno a cero o muchos. Los comentarios indican los atributos que admiten `NULL` y la precisión de los decimales. Un ciclo archivado conserva sus cursos y sus evaluaciones. Un rubro con `expected_count` nulo reparte su peso entre las evaluaciones registradas. Una evaluación con `earned_points` nulo está pendiente de calificar.
+Una línea expresa una relación de uno a cero o muchos. Los comentarios indican los atributos que admiten `NULL` y la precisión de los decimales. Un ciclo archivado conserva sus cursos, evaluaciones y tareas del calendario. Las tareas pertenecen al ciclo y se guardan sin puntos ni rubro. Un rubro con `expected_count` nulo reparte su peso entre las evaluaciones registradas. Una evaluación con `earned_points` nulo está pendiente de calificar.

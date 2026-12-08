@@ -4,34 +4,11 @@
   background: var(--color-surface-muted);
   color: var(--color-text);
 }
-.account-header { background: var(--color-white); border-bottom: 1px solid var(--color-border-subtle); }
-.account-bar, .profile-main { width: min(100% - 3rem, 70rem); margin-inline: auto; }
-.account-bar, .account-actions, .sign-out, .card-heading, .save-row, .danger-card, .dialog-actions {
+.profile-main { width: min(100% - 3rem, 70rem); margin-inline: auto; }
+.card-heading, .save-row, .danger-card, .dialog-actions {
   display: flex;
   align-items: center;
 }
-.account-bar { min-height: 4.75rem; justify-content: space-between; gap: 1rem; }
-.wordmark { position: relative; width: 7.5rem; height: 4.5rem; overflow: hidden; }
-.wordmark img {
-  position: absolute;
-  left: -2.4rem;
-  top: 50%;
-  width: 11.5rem;
-  max-width: none;
-  height: auto;
-  transform: translateY(-50%);
-}
-.account-actions { gap: 1.5rem; }
-.account-location {
-  padding-right: 1.5rem; border-right: 1px solid var(--color-border-subtle);
-  font-size: var(--font-size-sm); font-weight: 500;
-}
-.sign-out {
-  min-height: 2.75rem; padding: 0 .85rem; gap: .55rem; background: var(--color-white);
-  border: 1px solid var(--color-control-border); color: var(--color-text); border-radius: var(--radius-button);
-  font-size: var(--font-size-sm); font-weight: 500; cursor: pointer;
-}
-.sign-out:hover { background: var(--color-surface-muted); }
 svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .profile-main { padding-block: clamp(2rem, 4vw, 3.75rem) 4rem; }
 .page-heading { margin-bottom: 1.8rem; }
@@ -111,10 +88,7 @@ h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.025em; color: var(--
   .demo-note { grid-column: 1 / -1; margin: .25rem 0 0; }
 }
 @media (max-width: 36rem) {
-  .account-bar, .profile-main { width: calc(100% - 2rem); }
-  .account-location { display: none; }
-  .account-bar { min-height: 4rem; }
-  .wordmark { height: 4rem; }
+  .profile-main { width: calc(100% - 2rem); }
   .personal-fields, .student-card { grid-template-columns: minmax(0, 1fr); }
   .student-card { padding: 1.2rem; }
   .grade-summary { border: 0; padding: 0; display: flex; align-items: baseline; justify-content: space-between; gap: .7rem; }

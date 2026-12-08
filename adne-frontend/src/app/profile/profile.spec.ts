@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../core/auth.service';
@@ -13,6 +14,23 @@ const student: Profile = {
 };
 
 describe('Student profile', () => {
+  it('keeps the academic navigation visible and marks the profile link as current', async () => {
+    const logout = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'profile', component: ProfilePage }]),
+        { provide: AuthService, useValue: { profile: signal(student), loadProfile: () => of(student), logout } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create('/profile');
+    const nav = harness.routeNativeElement?.querySelector('nav[aria-label="Navegación principal"]');
+    expect(Array.from(nav?.querySelectorAll('a') ?? [], link => link.getAttribute('href')))
+      .toEqual(['/dashboard', '/careers', '/courses', '/profile']);
+    expect(nav?.querySelector('a[aria-current="page"]')?.textContent).toBe('Mi perfil');
+    nav?.querySelector('button')?.click();
+    expect(logout).toHaveBeenCalledOnce();
+  });
+
   it('retains cached data and pending edits when a refresh fails or is retried', () => {
     const refresh = new Subject<Profile>();
     const loadProfile = vi.fn().mockReturnValueOnce(refresh).mockReturnValueOnce(of(student));

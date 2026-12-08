@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, combineLatest, finalize, forkJoin, map, of, startWith, switchMap, timer } from 'rxjs';
+import { catchError, finalize, forkJoin, map, of, startWith, switchMap, timer } from 'rxjs';
 import { formatDate, localDateKey } from '../core/academic-dates';
-import { AcademicService, type CalendarEntry, type Course, type Term } from '../core/academic.service';
+import { AcademicService, type CalendarEntry, type CalendarTask, type Course, type Term } from '../core/academic.service';
 import { apiErrorMessage } from '../core/api-error';
 import { AuthService } from '../core/auth.service';
+import { EvaluationEditor } from '../courses/evaluation-editor';
 import { AcademicHeader } from '../layout/academic-header';
 import { TermReportService } from '../reports/term-report.service';
 import { AcademicCalendar } from './academic-calendar';
+import { CalendarTaskEditor } from './calendar-task-editor';
 import { dailyQuote } from './daily-quote';
 
-type TermDetails = { courses: Course[]; evaluations: CalendarEntry[] };
+type TermDetails = { courses: Course[]; evaluations: CalendarEntry[]; tasks: CalendarTask[] };
 type DetailState =
   | { id: string; status: 'loading' }
   | { id: string; status: 'ready'; data: TermDetails }
@@ -19,7 +21,7 @@ type DetailState =
 
 @Component({
   selector: 'adne-dashboard',
-  imports: [AcademicCalendar, AcademicHeader, ReactiveFormsModule],
+  imports: [AcademicCalendar, AcademicHeader, CalendarTaskEditor, EvaluationEditor, ReactiveFormsModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,9 +34,11 @@ export class DashboardPage {
   private readonly archiveDialog = viewChild.required<ElementRef<HTMLDialogElement>>('archiveDialog');
   private readonly historyHeading = viewChild<ElementRef<HTMLHeadingElement>>('historyHeading');
   private readonly calendarHeading = viewChild<ElementRef<HTMLHeadingElement>>('calendarHeading');
+  private readonly calendar = viewChild(AcademicCalendar);
   private readonly terms = signal<Term[]>([]);
   private readonly selectedId = signal<string | null>(null);
   private readonly detailAttempt = signal(0);
+  private readonly detailAttempts = toObservable(this.detailAttempt);
   private readonly now = toSignal(timer(0, 30_000).pipe(map(() => new Date())), { initialValue: new Date() });
 
   protected readonly formatDate = formatDate;
@@ -46,15 +50,15 @@ export class DashboardPage {
   protected readonly selectedTerm = computed(() =>
     this.terms().find(term => term.id === this.selectedId()) ?? this.activeTerm() ?? this.archivedTerms()[0]);
   private readonly selectedTermId = computed(() => this.selectedTerm()?.id);
-  private readonly detailRequest = toSignal(combineLatest([
-    toObservable(this.selectedTermId), toObservable(this.detailAttempt),
-  ]).pipe(
-    switchMap(([id]) => id ? this.loadDetails(id).pipe(
-      map((data): DetailState => ({ id, status: 'ready', data })),
+  private readonly detailRequest = toSignal(toObservable(this.selectedTermId).pipe(
+    switchMap(id => id ? this.detailAttempts.pipe(
+      switchMap(() => this.loadDetails(id).pipe(
+        map((data): DetailState => ({ id, status: 'ready', data })),
+        catchError(error => of<DetailState>({
+          id, status: 'error', message: apiErrorMessage(error, 'No se pudieron cargar los cursos ni el calendario.'),
+        })),
+      )),
       startWith({ id, status: 'loading' } as const),
-      catchError(error => of<DetailState>({
-        id, status: 'error', message: apiErrorMessage(error, 'No se pudieron cargar los cursos y las evaluaciones.'),
-      })),
     ) : of(null)),
   ));
   protected readonly details = computed(() => {
@@ -110,6 +114,11 @@ export class DashboardPage {
 
   protected retryDetails(): void {
     this.detailAttempt.update(attempt => attempt + 1);
+  }
+
+  protected refreshCalendar(date: string | undefined): void {
+    if (date) this.calendar()?.selectDay(date);
+    this.retryDetails();
   }
 
   protected saveTerm(form: HTMLFormElement): void {
@@ -196,6 +205,7 @@ export class DashboardPage {
     return forkJoin({
       courses: this.academics.listCourses(id),
       evaluations: this.academics.listEvaluations(id),
+      tasks: this.academics.listCalendarTasks(id),
     });
   }
 

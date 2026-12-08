@@ -42,6 +42,9 @@ class DemoSessions {
                 "student_id = ?", owner, Map.of("student_id", owners), days);
         var terms = copy("academic_terms", "student_id, name, start_date, end_date, archived",
                 "student_id = ?", owner, Map.of("student_id", owners), days);
+        copy("calendar_tasks", "term_id, title, due_date",
+                "term_id in (select id from academic_terms where student_id = ?)",
+                owner, Map.of("term_id", terms), days);
         var courses = copy("courses", "student_id, degree_id, term_id, name, code, passing_grade", "student_id = ?",
                 owner, Map.of("student_id", owners, "degree_id", degrees, "term_id", terms), days);
         var categories = copy("assessment_categories", "course_id, name, weight, expected_count",

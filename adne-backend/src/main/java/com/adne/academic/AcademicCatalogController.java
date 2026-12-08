@@ -84,4 +84,16 @@ class AcademicCatalogController {
     List<CalendarEntry> calendar(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
         return catalog.calendar(jwt.getSubject(), id);
     }
+
+    @GetMapping("/terms/{id}/tasks")
+    List<CalendarTask> calendarTasks(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        return catalog.calendarTasks(jwt.getSubject(), id);
+    }
+
+    @PostMapping("/terms/{id}/tasks")
+    @ResponseStatus(HttpStatus.CREATED)
+    CalendarTask createCalendarTask(@AuthenticationPrincipal Jwt jwt, @PathVariable String id,
+                                    @Valid @RequestBody CalendarTaskInput input) {
+        return catalog.createCalendarTask(jwt.getSubject(), id, input);
+    }
 }

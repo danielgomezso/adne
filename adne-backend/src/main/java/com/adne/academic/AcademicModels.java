@@ -69,4 +69,8 @@ public final class AcademicModels {
     public record CalendarEntry(String id, String courseId, String courseName, String categoryId,
                                 String categoryName, String title, LocalDate dueDate,
                                 BigDecimal totalPoints, BigDecimal earnedPoints) {}
+
+    public record CalendarTaskInput(@NotBlank @Size(max = 160) String title, @NotNull LocalDate dueDate) {}
+
+    public record CalendarTask(String id, String title, LocalDate dueDate) {}
 }

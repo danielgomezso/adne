@@ -1,15 +1,15 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { apiErrorMessage } from '../core/api-error';
 import { AuthService } from '../core/auth.service';
 import { Profile, ProfileInput } from '../core/models';
+import { AcademicHeader } from '../layout/academic-header';
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [AcademicHeader, ReactiveFormsModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -146,10 +146,6 @@ export class ProfilePage {
         this.resetFailure.set(apiErrorMessage(error, 'No pudimos completar el reinicio. Revisa tu conexión.'));
       },
     });
-  }
-
-  protected logout(): void {
-    this.auth.logout();
   }
 
   private stopRefresh(): void {

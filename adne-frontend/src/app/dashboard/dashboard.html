@@ -45,7 +45,10 @@
         @if (selectedTerm(); as term) {
           @let detail = details();
           @if (detail?.status === 'ready') {
-            <adne-academic-calendar [term]="term" [today]="today()" [evaluations]="detail.data.evaluations" />
+            <adne-academic-calendar [term]="term" [today]="today()" [evaluations]="detail.data.evaluations"
+              [tasks]="detail.data.tasks" [hasCourses]="detail.data.courses.length > 0"
+              (addEvaluation)="evaluationEditor.openFromCalendar(term, detail.data.courses, $event)"
+              (addTask)="taskEditor.open(term, $event)" />
             @if (term.archived) {
               <div class="archived-courses">
                 <h3>Cursos archivados</h3>
@@ -66,10 +69,10 @@
               <button class="secondary-button" type="button" (click)="retryDetails()">Volver a intentar</button>
             </div>
           } @else {
-            <p role="status">Cargando cursos y evaluaciones…</p>
+            <p role="status">Cargando cursos y calendario…</p>
           }
         } @else {
-          <p>Configura las fechas de tu primer ciclo para consultar sus evaluaciones aquí.</p>
+          <p>Configura las fechas de tu primer ciclo para ver y agregar evaluaciones y tareas.</p>
         }
       </section>
 
@@ -131,7 +134,7 @@
 <dialog #archiveDialog class="archive-dialog" aria-labelledby="archive-heading" aria-describedby="archive-message"
   (cancel)="cancelArchive($event)">
   <h2 id="archive-heading">¿Archivar el ciclo lectivo?</h2>
-  <p id="archive-message">Los cursos y evaluaciones de {{ activeTerm()?.name }} pasarán al historial de solo lectura.</p>
+  <p id="archive-message">Los cursos, evaluaciones y tareas de {{ activeTerm()?.name }} pasarán al historial de solo lectura.</p>
   @if (archiveError()) { <p role="alert" class="form-error">{{ archiveError() }}</p> }
   <div class="button-group">
     <button class="secondary-button" type="button" autofocus [disabled]="archiving()" (click)="cancelArchive()">Cancelar</button>
@@ -140,3 +143,6 @@
     </button>
   </div>
 </dialog>
+
+<adne-evaluation-editor #evaluationEditor (changed)="refreshCalendar($event)" />
+<adne-calendar-task-editor #taskEditor (saved)="refreshCalendar($event)" />

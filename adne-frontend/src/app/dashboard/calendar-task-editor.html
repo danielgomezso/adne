@@ -1,0 +1,28 @@
+<dialog #dialog class="editor delete-editor" aria-labelledby="calendar-task-title" (cancel)="close($event)">
+  <h2 id="calendar-task-title">Nueva tarea no evaluada</h2>
+  <p class="editor-context">{{ term()?.name }}</p>
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="form-stack" novalidate>
+    <fieldset class="form-stack" [disabled]="pending()">
+      <div class="form-field">
+        <label for="calendar-task-name">Nombre de la tarea</label>
+        <input id="calendar-task-name" formControlName="title" maxlength="160" required autofocus
+          [attr.aria-invalid]="submitted() && form.controls.title.invalid">
+        @if (submitted() && form.controls.title.invalid) { <p class="field-note">Ingresa el nombre de la tarea.</p> }
+      </div>
+      <div class="form-field">
+        <label for="calendar-task-date">Fecha</label>
+        <input id="calendar-task-date" type="date" formControlName="dueDate" required
+          [min]="term()?.startDate ?? ''" [max]="term()?.endDate ?? ''"
+          [attr.aria-invalid]="submitted() && dateInvalid()">
+        @if (submitted() && dateInvalid()) { <p class="field-note">Ingresa una fecha dentro del ciclo lectivo.</p> }
+      </div>
+    </fieldset>
+
+    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+    <div class="editor-actions">
+      <button class="secondary-button" type="button" [disabled]="pending()" (click)="close()">Cancelar</button>
+      <button class="primary-button" type="submit" [disabled]="pending()">{{ pending() ? 'Guardando…' : 'Guardar tarea' }}</button>
+    </div>
+  </form>
+</dialog>

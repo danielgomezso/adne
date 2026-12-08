@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
-import type { CalendarEntry, Term } from '../core/academic.service';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import type { CalendarEntry, CalendarTask, Term } from '../core/academic.service';
 import { calendarDate, formatDay, formatMonth, formatPoints } from '../core/academic-dates';
 
 interface CalendarDay {
@@ -7,7 +7,7 @@ interface CalendarDay {
   number: number;
   label: string;
   inTerm: boolean;
-  evaluationCount: number;
+  hasEntries: boolean;
 }
 
 const firstMonth = '0001-01-01';
@@ -22,7 +22,11 @@ const lastMonth = '9999-12-01';
 export class AcademicCalendar {
   readonly term = input.required<Term>();
   readonly evaluations = input.required<readonly CalendarEntry[]>();
+  readonly tasks = input.required<readonly CalendarTask[]>();
+  readonly hasCourses = input.required<boolean>();
   readonly today = input.required<string>();
+  readonly addEvaluation = output<string>();
+  readonly addTask = output<string>();
 
   protected readonly weekdays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   protected readonly formatDay = formatDay;
@@ -41,37 +45,44 @@ export class AcademicCalendar {
   protected readonly monthLabel = computed(() => formatMonth(this.month()));
   protected readonly canGoBack = computed(() => this.month() > firstMonth);
   protected readonly canGoForward = computed(() => this.month() < lastMonth);
+  protected readonly canAdd = computed(() => {
+    const day = this.selectedDay();
+    const term = this.term();
+    return day !== null && !term.archived && day >= term.startDate && day <= term.endDate;
+  });
 
-  private readonly evaluationsByDate = computed(() => {
-    const byDate = new Map<string, CalendarEntry[]>();
-    for (const evaluation of this.evaluations()) {
-      const entries = byDate.get(evaluation.dueDate);
-      if (entries) entries.push(evaluation);
-      else byDate.set(evaluation.dueDate, [evaluation]);
+  private readonly entriesByDate = computed(() => {
+    const byDate = new Map<string, (CalendarEntry | CalendarTask)[]>();
+    for (const entry of [...this.evaluations(), ...this.tasks()]) {
+      const entries = byDate.get(entry.dueDate);
+      if (entries) entries.push(entry);
+      else byDate.set(entry.dueDate, [entry]);
     }
     return byDate;
   });
 
-  protected readonly selectedEvaluations = computed(() => this.evaluationsByDate().get(this.selectedDay() ?? '') ?? []);
+  protected readonly selectedEntries = computed(() => this.entriesByDate().get(this.selectedDay() ?? '') ?? []);
   protected readonly weeks = computed(() => {
     const date = calendarDate(this.month());
     const month = date.getUTCMonth();
     const offset = (date.getUTCDay() + 6) % 7;
     const days: (CalendarDay | null)[] = Array<null>(offset).fill(null);
     const { startDate, endDate } = this.term();
-    const evaluations = this.evaluationsByDate();
+    const entriesByDate = this.entriesByDate();
     while (date.getUTCMonth() === month) {
       const key = date.toISOString().slice(0, 10);
-      const evaluationCount = evaluations.get(key)?.length ?? 0;
-      const label = formatDay(key);
+      const entries = entriesByDate.get(key) ?? [];
+      const evaluationCount = entries.filter(entry => 'courseName' in entry).length;
+      const taskCount = entries.length - evaluationCount;
+      const label = [formatDay(key)];
+      if (evaluationCount) label.push(`${evaluationCount} ${evaluationCount === 1 ? 'evaluación' : 'evaluaciones'}`);
+      if (taskCount) label.push(`${taskCount} ${taskCount === 1 ? 'tarea no evaluada' : 'tareas no evaluadas'}`);
       days.push({
         key,
         number: date.getUTCDate(),
         inTerm: key >= startDate && key <= endDate,
-        evaluationCount,
-        label: evaluationCount
-          ? `${label}, ${evaluationCount} ${evaluationCount === 1 ? 'evaluación' : 'evaluaciones'}`
-          : label,
+        hasEntries: entries.length > 0,
+        label: label.join(', '),
       });
       date.setUTCDate(date.getUTCDate() + 1);
     }
@@ -86,7 +97,7 @@ export class AcademicCalendar {
     this.selection.set({ month: date.toISOString().slice(0, 10), day: null });
   }
 
-  protected selectDay(key: string): void {
-    this.selection.update(selection => ({ ...selection, day: key }));
+  selectDay(key: string): void {
+    this.selection.set({ month: key.slice(0, 7) + '-01', day: key });
   }
 }

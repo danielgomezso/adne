@@ -1,20 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { finalize, type Subscription } from 'rxjs';
 import { localDateKey } from '../core/academic-dates';
-import type { Term } from '../core/academic.service';
+import type { Course, Term } from '../core/academic.service';
 import { apiErrorMessage } from '../core/api-error';
 import { type Category, CoursesService, type Evaluation, type EvaluationInput } from '../core/courses.service';
 import { fromPoints, roundToCents, scoreScales, type ScoreScale, toPoints } from './course-grades';
 
 const scorePattern = /^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/;
 
-interface EvaluationContext {
-  term: Term;
-  category: Category;
-  evaluation?: Evaluation;
-}
+type EvaluationContext = { term: Term } & (
+  | { category: Category; evaluation?: Evaluation; courses?: never }
+  | { courses: readonly Course[]; category?: never; evaluation?: never }
+);
 
 @Component({
   selector: 'adne-evaluation-editor',
@@ -24,12 +23,18 @@ interface EvaluationContext {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EvaluationEditor {
-  readonly changed = output<void>();
+  readonly changed = output<string | undefined>();
   private readonly service = inject(CoursesService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly deletion = viewChild.required<ElementRef<HTMLDialogElement>>('deletion');
+  private categoryRequest?: Subscription;
   protected readonly context = signal<EvaluationContext | null>(null);
+  protected readonly courseId = signal('');
+  protected readonly categoryId = signal('');
+  protected readonly categories = signal<Category[]>([]);
+  protected readonly loadingCategories = signal(false);
+  protected readonly categoryError = signal('');
   protected readonly pending = signal(false);
   protected readonly error = signal('');
   protected readonly submitted = signal(false);
@@ -52,12 +57,22 @@ export class EvaluationEditor {
   });
 
   open(term: Term, category: Category, evaluation?: Evaluation): void {
-    if (term.archived || this.pending()) return;
-    this.context.set({ term, category, evaluation });
-    this.error.set('');
-    this.submitted.set(false);
     const today = localDateKey(new Date());
     const dueDate = today < term.startDate ? term.startDate : today > term.endDate ? term.endDate : today;
+    this.openForm({ term, category, evaluation }, dueDate);
+  }
+
+  openFromCalendar(term: Term, courses: readonly Course[], dueDate: string): void {
+    this.openForm({ term, courses }, dueDate);
+  }
+
+  private openForm(context: EvaluationContext, dueDate: string): void {
+    if (context.term.archived || this.pending()) return;
+    this.context.set(context);
+    this.selectCourse('');
+    this.error.set('');
+    this.submitted.set(false);
+    const { evaluation } = context;
     this.form.reset({
       title: evaluation?.title ?? '',
       dueDate: evaluation?.dueDate ?? dueDate,
@@ -72,6 +87,23 @@ export class EvaluationEditor {
     this.context.set({ term, category, evaluation });
     this.error.set('');
     this.deletion().nativeElement.showModal();
+  }
+
+  protected selectCourse(id: string): void {
+    this.categoryRequest?.unsubscribe();
+    this.courseId.set(id);
+    this.categoryId.set('');
+    this.categories.set([]);
+    this.categoryError.set('');
+    this.loadingCategories.set(!!id);
+    if (!id) return;
+    this.categoryRequest = this.service.listCategories(id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.loadingCategories.set(false)),
+    ).subscribe({
+      next: categories => this.categories.set(categories),
+      error: error => this.categoryError.set(apiErrorMessage(error, 'No se pudieron cargar los rubros.')),
+    });
   }
 
   protected scoreFor(scale: ScoreScale): string {
@@ -106,7 +138,8 @@ export class EvaluationEditor {
     if (!context || this.pending() || !dialog.open) return;
     this.submitted.set(true);
     this.error.set('');
-    if (this.form.invalid || this.dateInvalid() || this.scoreError()) return;
+    const category = context.category ?? this.categories().find(item => item.id === this.categoryId());
+    if (!category || this.form.invalid || this.dateInvalid() || this.scoreError()) return;
 
     const { title, dueDate, totalPoints } = this.form.getRawValue();
     const score = this.score();
@@ -115,13 +148,13 @@ export class EvaluationEditor {
       earnedPoints: score.text ? toPoints(Number(score.text), score.scale, totalPoints!) : null,
     };
     this.pending.set(true);
-    this.service.saveEvaluation(context.category.courseId, context.category.id, input, context.evaluation?.id).pipe(
+    this.service.saveEvaluation(category.courseId, category.id, input, context.evaluation?.id).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.pending.set(false)),
     ).subscribe({
-      next: () => {
+      next: saved => {
         dialog.close();
-        this.changed.emit();
+        this.changed.emit(saved.dueDate);
       },
       error: error => this.error.set(apiErrorMessage(error, 'No se pudo guardar la evaluación.')),
     });
@@ -130,7 +163,7 @@ export class EvaluationEditor {
   protected confirmDelete(): void {
     const context = this.context();
     const dialog = this.deletion().nativeElement;
-    if (!context?.evaluation || this.pending() || !dialog.open) return;
+    if (!context?.category || !context.evaluation || this.pending() || !dialog.open) return;
     this.pending.set(true);
     this.error.set('');
     this.service.deleteEvaluation(context.category.courseId, context.category.id, context.evaluation.id).pipe(
@@ -139,7 +172,7 @@ export class EvaluationEditor {
     ).subscribe({
       next: () => {
         dialog.close();
-        this.changed.emit();
+        this.changed.emit(undefined);
       },
       error: error => this.error.set(apiErrorMessage(error, 'No se pudo eliminar la evaluación.')),
     });

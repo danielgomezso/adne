@@ -83,6 +83,28 @@ class AcademicApiTest {
     }
 
     @Test
+    void storesUngradedTasksWithinTheTermWithoutAddingAssessments() throws Exception {
+        String termUrl = "/api/terms/" + term;
+        String tasks = termUrl + "/tasks";
+        var input = Map.of("title", "  Read chapter 2  ", "dueDate", "2020-02-01");
+        request(other, post(tasks), input).andExpect(status().isNotFound());
+        request(owner, post(tasks), Map.of("title", "Reading", "dueDate", "2020-06-01"))
+                .andExpect(status().isBadRequest());
+        String task = create(tasks, input);
+        request(owner, get(tasks), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(task))
+                .andExpect(jsonPath("$[0].title").value("Read chapter 2"))
+                .andExpect(jsonPath("$[0].dueDate").value("2020-02-01"));
+        request(other, get(tasks), null).andExpect(status().isNotFound());
+        request(owner, get(termUrl + "/evaluations"), null).andExpect(jsonPath("$.length()").value(0));
+        request(owner, put(termUrl), Map.of("name", "Shortened term", "startDate", "2020-03-01", "endDate", "2020-05-31"))
+                .andExpect(status().isConflict());
+        request(owner, post(termUrl + "/archive"), null).andExpect(status().isOk());
+        request(owner, post(tasks), input).andExpect(status().isConflict());
+        request(owner, get(tasks), null).andExpect(jsonPath("$[0].id").value(task));
+    }
+
+    @Test
     void savesCourseAndRubricsAtomicallyAndRebalancesWeights() throws Exception {
         String courseUrl = "/api/courses/" + course;
         String categories = courseUrl + "/categories";
