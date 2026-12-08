@@ -8,6 +8,8 @@ ADNE is a web application for organizing academic terms, degree programs, study 
 | Interactive API documentation | [Swagger UI on Render](https://adne-api-t7l1.onrender.com/swagger-ui.html) |
 | API status | [Health endpoint on Render](https://adne-api-t7l1.onrender.com/api/health) |
 
+Si te gustó o te resultó útil este proyecto, agradecería mucho que le des una estrella (⭐) en GitHub.
+
 ## Demo account
 
 On the sign-in screen, select the demo account button or enter these public credentials.

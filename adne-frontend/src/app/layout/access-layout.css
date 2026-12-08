@@ -19,10 +19,29 @@
 .study-caption h2 span { color: var(--color-cyan-bright); }
 .study-caption p { max-width: 370px; font-size: clamp(.9rem, 1.15vw, 1.04rem); line-height: 1.55; margin: 15px 0 0; }
 .access-footer { border-top: 1px solid var(--color-border-subtle); }
-.footer-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: .78rem; }
+.footer-inner { min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); font-size: .78rem; }
+.footer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.contributors-button { min-height: 2.25rem; padding: var(--space-1) var(--space-3); font-size: inherit; }
 .footer-inner a { display: inline-flex; align-items: center; gap: .3rem; padding-block: 10px; font-weight: 500; text-decoration: none; }
 .footer-inner a:hover { text-decoration: underline; }
 .footer-inner svg { width: 15px; height: 15px; }
+.contributors-dialog {
+  width: min(calc(100% - 2rem), 31rem);
+  margin: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-modal);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-card);
+}
+.contributors-dialog::backdrop { background: color-mix(in srgb, var(--color-teal-deep) 65%, transparent); }
+.contributors-dialog h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
+.contributors-dialog h3 { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+.contributor-card { margin-block: var(--space-4); padding: var(--space-4); border-radius: var(--radius-card); background: var(--color-surface-muted); }
+.contributor-card p { margin-block: var(--space-2); }
+.contributor-card a { margin-top: var(--space-2); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 @media (min-width: 1600px) { .access-main { max-height: 880px; margin-block: auto; } }
 @media (max-width: 800px) {
   .access-main { grid-template-columns: minmax(0, 1fr) minmax(0, .83fr); gap: 28px; }

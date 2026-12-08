@@ -31,10 +31,31 @@
   <footer class="access-footer">
     <div class="footer-inner">
       <span>Administrador de Notas de Estudiantes</span>
-      <a href="https://github.com/danielgomezso/adne" target="_blank" rel="noopener noreferrer">
-        Ver proyecto
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 17 17 7M7 7h10v10"/></svg>
-      </a>
+      <div class="footer-actions">
+        <button class="secondary-button contributors-button" type="button"
+          aria-haspopup="dialog" (click)="contributors.showModal()">Colaboradores</button>
+        <a href="https://github.com/danielgomezso/adne" target="_blank" rel="noopener noreferrer">
+          Código fuente
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        </a>
+      </div>
     </div>
   </footer>
 </div>
+
+<dialog #contributors class="contributors-dialog" aria-labelledby="contributors-title">
+  <h2 id="contributors-title">Colaboradores</h2>
+  <section class="contributor-card" aria-labelledby="contributor-name">
+    <h3 id="contributor-name">Daniel Gómez Solano</h3>
+    <p>Dueño y principal desarrollador del sitio.</p>
+    <p>Estudiante de la carrera de Informática Empresarial de la UCR.</p>
+    <a class="secondary-button" href="https://danielgomezso.github.io/portafolio/" target="_blank"
+      rel="noopener noreferrer">Ver portafolio</a>
+  </section>
+  <p>Si te gustó o te resultó útil este proyecto, agradecería mucho que le des una estrella (⭐) en GitHub.</p>
+  <div class="dialog-actions">
+    <a class="text-link" href="https://github.com/danielgomezso/adne" target="_blank"
+      rel="noopener noreferrer">Ver código fuente en GitHub</a>
+    <form method="dialog"><button class="secondary-button" autofocus>Cerrar</button></form>
+  </div>
+</dialog>
