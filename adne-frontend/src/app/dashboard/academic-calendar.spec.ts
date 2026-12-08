@@ -32,7 +32,9 @@ it('shows all markers when a holiday, evaluation and task fall on the same day',
   expect(today.getAttribute('aria-pressed')).toBe('true');
   expect(today.getAttribute('aria-label')).toContain('feriado: Jueves Santo, 1 evaluación, 1 tarea no evaluada');
   expect(today.querySelector('.day-markers')?.textContent?.replace(/\s/g, '')).toBe('FET');
-  expect(root.querySelectorAll('.legend li')).toHaveLength(6);
+  expect(Array.from(root.querySelectorAll('.legend li'), item => item.textContent.trim())).toEqual([
+    'Hoy', 'F Feriado nacional de Costa Rica', 'E Evaluación', 'T Tarea no evaluada',
+  ]);
   expect(root.querySelector('.holiday-detail')?.textContent).toContain('Jueves Santo');
 
   root.querySelector<HTMLButtonElement>('.day[aria-label*="19 de marzo"]')!.click();

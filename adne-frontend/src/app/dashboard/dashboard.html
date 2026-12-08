@@ -77,7 +77,7 @@
       </section>
 
       <aside class="cycle-sidebar" aria-label="Ciclos lectivos">
-        <details class="card cycle-disclosure" open>
+        <details class="card cycle-disclosure">
           <summary>
             <h2 id="cycle-heading">{{ activeTerm() ? 'Ciclo activo' : 'Nuevo ciclo lectivo' }}</h2>
             <span class="disclosure-arrow" aria-hidden="true"></span>
@@ -102,7 +102,7 @@
           </form>
         </details>
 
-        <details #historyPanel class="card cycle-disclosure" open>
+        <details #historyPanel class="card cycle-disclosure">
           <summary>
             <h2 id="history-heading" #historyHeading tabindex="-1">Historial de ciclos</h2>
             <span class="disclosure-arrow" aria-hidden="true"></span>

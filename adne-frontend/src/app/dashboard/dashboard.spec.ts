@@ -57,6 +57,8 @@ describe('Academic dashboard', () => {
     refresh();
     expect(root.querySelector('h1')?.textContent).toContain('¡Hola, Daniela!');
     expect(root.querySelector('.day-detail')?.textContent).toContain('0 / 40 pts');
+    const panels = Array.from(root.querySelectorAll<HTMLDetailsElement>('.cycle-disclosure'));
+    expect(panels.map(panel => panel.open)).toEqual([false, false]);
 
     root.querySelector<HTMLButtonElement>('[aria-label="Mes anterior"]')!.click();
     refresh();
@@ -80,6 +82,7 @@ describe('Academic dashboard', () => {
     expect(dialog.open).toBe(false);
     expect(root.querySelector('.closing-banner')).toBeNull();
     expect(root.querySelector('.history-term')?.textContent).toContain(endedTerm.name);
+    expect(panels.map(panel => panel.open)).toEqual([false, true]);
     expect(root.querySelector('.archived-courses')?.textContent).toContain('MAT101');
     expect(root.querySelector('.day-actions')).toBeNull();
     expect(root.querySelector('.cycle-form')?.textContent).toContain('Crear ciclo');
