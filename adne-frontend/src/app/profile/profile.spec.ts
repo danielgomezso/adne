@@ -25,7 +25,7 @@ describe('Student profile', () => {
     const harness = await RouterTestingHarness.create('/profile');
     const nav = harness.routeNativeElement?.querySelector('nav[aria-label="Navegación principal"]');
     expect(Array.from(nav?.querySelectorAll('a') ?? [], link => link.getAttribute('href')))
-      .toEqual(['/dashboard', '/careers', '/courses', '/profile']);
+      .toEqual(['/dashboard', '/careers', '/courses', '/schedule', '/profile']);
     expect(nav?.querySelector('a[aria-current="page"]')?.textContent).toBe('Mi perfil');
     const logoutButton = harness.routeNativeElement?.querySelector<HTMLButtonElement>('.logout-button');
     expect(logoutButton?.textContent?.trim()).toBe('Cerrar sesión');

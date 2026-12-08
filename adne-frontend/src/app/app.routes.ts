@@ -18,6 +18,8 @@ export const routes: Routes = [
     loadComponent: () => import('./careers/careers').then(page => page.CareersPage) },
   { path: 'courses', title: 'Cursos y Calificaciones · ADNE', canActivate: [authGuard],
     loadComponent: () => import('./courses/courses').then(page => page.CoursesPage) },
+  { path: 'schedule', title: 'Horarios · ADNE', canActivate: [authGuard],
+    loadComponent: () => import('./schedule/schedule').then(page => page.SchedulePage) },
   { path: 'profile', title: 'Mi perfil · ADNE', canActivate: [authGuard],
     loadComponent: () => import('./profile/profile').then(page => page.ProfilePage) },
   { path: '**', redirectTo: 'dashboard' },

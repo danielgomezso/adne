@@ -29,7 +29,7 @@
   font-weight: var(--font-weight-semibold);
 }
 .logout-button { min-height: 2.75rem; padding-inline: var(--space-3); }
-@media (max-width: 36rem) {
+@media (max-width: 44rem) {
   .account-bar {
     grid-template-columns: 1fr auto;
     width: calc(100% - 1.5rem);
@@ -42,7 +42,7 @@
   .account-actions {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-1);
     padding: var(--space-1);
     border-radius: var(--radius-card);
@@ -57,4 +57,7 @@
   .account-actions a:hover { background: color-mix(in srgb, var(--color-nav-background) 84%, var(--color-nav-text)); }
   .account-actions a.current { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
   .account-actions a:focus-visible { outline-color: var(--color-focus-on-dark); outline-offset: 1px; }
+}
+@media (max-width: 24rem) {
+  .account-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

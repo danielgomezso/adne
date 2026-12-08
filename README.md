@@ -27,6 +27,7 @@ Each demo session creates a temporary copy of the sample data so you can try the
 - **Degree programs and study plans** let you manage multiple programs, save notes, and link to an external study plan. Courses are grouped by active or archived term.
 - **Courses and grades** let you define grading categories and weights, enter assessment results as points, a percentage, or a grade out of 100, and track weighted progress in each course.
 - The **term report** uses jsPDF in the browser and includes courses, grading categories, assessments, dates, and points earned and possible.
+- The **university timetable** organizes classes in UCR-style blocks from Monday to Saturday, checks for overlapping classes, and saves the timetable locally per student. The weekly view and its editable student heading can be downloaded as a PNG or as a single landscape PDF page.
 
 For a category with a fixed number of assessments, each assessment receives the category weight divided by the expected count. When the count is left open, the category weight is split among all recorded assessments, including those awaiting a grade. Adding or removing an assessment in an open-count category recalculates the weights. The cumulative grade is the sum of weighted scores, and the graded percentage is the sum of the weights of assessments that already have a grade.
 

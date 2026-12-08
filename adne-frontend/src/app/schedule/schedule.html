@@ -1,0 +1,165 @@
+<adne-academic-header />
+
+<main class="schedule-main">
+  <header class="page-heading">
+    <h1>Generador de horarios universitarios</h1>
+    <p class="ucr-note">Este formato de horario por bloques lectivos es recomendado para la Universidad de Costa Rica (UCR).</p>
+  </header>
+
+  @if (state() === 'loading') {
+    <p role="status">Cargando tu horario…</p>
+  } @else if (state() === 'error') {
+    <p class="form-error" role="alert">No pudimos cargar tu perfil.</p>
+    <button class="secondary-button" type="button" (click)="load()">Volver a intentar</button>
+  } @else {
+    <div class="schedule-actions">
+      <button class="primary-button" type="button" (click)="edit(editor)">Agregar clase</button>
+      <div class="downloads" [attr.aria-busy]="!!exporting()">
+        <button class="secondary-button" type="button" (click)="download('png')" [disabled]="!!exporting()">
+          {{ exporting() === 'png' ? 'Preparando PNG…' : 'Descargar PNG' }}
+        </button>
+        <button class="secondary-button" type="button" (click)="download('pdf')" [disabled]="!!exporting()">
+          {{ exporting() === 'pdf' ? 'Preparando PDF…' : 'Descargar PDF' }}
+        </button>
+      </div>
+    </div>
+    @if (storageFailure()) { <p class="form-error" role="alert">{{ storageFailure() }}</p> }
+    @if (exportError()) { <p class="form-error" role="alert">{{ exportError() }}</p> }
+    <p class="sr-only" role="status">{{ announcement() }}</p>
+
+    <section class="schedule-card" aria-labelledby="schedule-title">
+      <header class="schedule-heading">
+        <img src="assets/brand/adne-logotipo.png" alt="ADNE" width="1200" height="896">
+        <div>
+          <h2 id="schedule-title">Horario semanal</h2>
+          <dl class="student-details">
+            <div><dt>Nombre completo</dt><dd>{{ heading().fullName || '—' }}</dd></div>
+            <div><dt>Carné</dt><dd class="numeric">{{ heading().studentNumber || '—' }}</dd></div>
+            <div><dt>Carrera</dt><dd>{{ heading().degree || '—' }}</dd></div>
+          </dl>
+        </div>
+      </header>
+
+      <details class="preview-editor">
+        <summary>Editar encabezado de la vista previa</summary>
+        <div class="heading-fields">
+          <label class="form-field">Nombre completo
+            <input [(ngModel)]="fullName" maxlength="160">
+          </label>
+          <label class="form-field">Carné
+            <input class="numeric" [(ngModel)]="studentNumber" maxlength="40">
+          </label>
+          <label class="form-field">Carrera
+            <input [ngModel]="degree() ?? degrees()[0]?.name ?? ''" (ngModelChange)="degree.set($event)"
+              list="schedule-degrees" maxlength="160">
+          </label>
+          <datalist id="schedule-degrees">
+            @for (item of degrees(); track item.id) { <option [value]="item.name"></option> }
+          </datalist>
+        </div>
+        @if (degreeFailure()) { <p role="status">{{ degreeFailure() }}</p> }
+      </details>
+
+      <div class="table-scroll" role="region" aria-labelledby="schedule-title" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Hora</th>
+              @for (day of weekdays; track day) { <th scope="col">{{ day }}</th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.hour) {
+              <tr>
+                <th scope="row">{{ row.hour }}</th>
+                @for (entry of row.cells; track $index) {
+                  <td>
+                    @if (entry) {
+                      <button class="class-card" type="button" (click)="edit(editor, entry)"
+                        [style.--class-background]="'var(' + colors[entry.color].background + ')'"
+                        [style.--class-accent]="'var(' + colors[entry.color].accent + ')'"
+                        [attr.aria-label]="'Editar ' + entry.name + ', ' + weekdays[$index] + ', ' + row.hour">
+                        <strong>{{ entry.name }}</strong>
+                        @if (entry.code) { <span>Código: {{ entry.code }}</span> }
+                        @if (entry.room) { <span>Aula: {{ entry.room }}</span> }
+                      </button>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <dialog #editor class="schedule-dialog" aria-labelledby="class-dialog-title">
+      <form (ngSubmit)="save(editor)" novalidate>
+        <h2 id="class-dialog-title">{{ draft.id ? 'Editar clase' : 'Agregar clase' }}</h2>
+        @if (courses().length) {
+          <label class="form-field">Curso activo de ADNE (opcional)
+            <select name="activeCourse" [ngModel]="selectedCourse" (ngModelChange)="pickCourse($event)">
+              <option value="">Escribir manualmente</option>
+              @for (course of courses(); track course.id) {
+                <option [value]="course.id">{{ course.name }}{{ course.code ? ' (' + course.code + ')' : '' }}</option>
+              }
+            </select>
+          </label>
+        }
+        @if (lookupFailure()) { <p role="status">{{ lookupFailure() }}</p> }
+        <label class="form-field">Nombre del curso
+          <input name="courseName" [(ngModel)]="draft.name" maxlength="160" required autofocus>
+        </label>
+        <div class="field-grid">
+          <label class="form-field">Código del curso (opcional)
+            <input class="numeric" name="courseCode" [(ngModel)]="draft.code" placeholder="IF-4001" maxlength="40">
+          </label>
+          <label class="form-field">Aula o laboratorio (opcional)
+            <input name="room" [(ngModel)]="draft.room" placeholder="Lab 02" maxlength="80">
+          </label>
+        </div>
+        <fieldset>
+          <legend>Días de la semana</legend>
+          <div class="day-choices">
+            @for (day of weekdays; track day) {
+              <label>
+                <input #dayOption type="checkbox" [checked]="draft.days.includes($index)"
+                  (change)="toggleDay($index, dayOption.checked)"> {{ day }}
+              </label>
+            }
+          </div>
+        </fieldset>
+        <div class="field-grid">
+          <label class="form-field">Bloque inicial
+            <select class="numeric" name="start" [(ngModel)]="draft.start">
+              @for (hour of hours; track hour) { <option [ngValue]="$index">{{ hour }}:00</option> }
+            </select>
+          </label>
+          <label class="form-field">Bloque final
+            <select class="numeric" name="end" [(ngModel)]="draft.end">
+              @for (hour of hours; track hour) { <option [ngValue]="$index">{{ hour }}:50</option> }
+            </select>
+          </label>
+        </div>
+        <label class="form-field">Color de la tarjeta
+          <span class="color-picker">
+            <select name="color" [(ngModel)]="draft.color">
+              @for (color of colorChoices; track color) { <option [value]="color">{{ colors[color].label }}</option> }
+            </select>
+            <span class="color-sample" aria-hidden="true"
+              [style.--class-background]="'var(' + colors[draft.color].background + ')'"
+              [style.--class-accent]="'var(' + colors[draft.color].accent + ')'"></span>
+          </span>
+        </label>
+        @if (formError() || storageFailure()) { <p class="form-error" role="alert">{{ formError() || storageFailure() }}</p> }
+        <div class="dialog-actions">
+          @if (draft.id) {
+            <button class="remove-button text-link" type="button" (click)="remove(editor)">Eliminar clase</button>
+          }
+          <button class="secondary-button" type="button" (click)="editor.close()">Cancelar</button>
+          <button class="primary-button" type="submit">Guardar clase</button>
+        </div>
+      </form>
+    </dialog>
+  }
+</main>
