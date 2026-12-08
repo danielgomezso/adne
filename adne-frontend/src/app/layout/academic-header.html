@@ -1,0 +1,13 @@
+<header class="account-header">
+  <div class="account-bar">
+    <a class="wordmark" routerLink="/dashboard" aria-label="ADNE, inicio">
+      <img src="assets/brand/adne-logotipo.png" alt="" width="1200" height="896">
+    </a>
+    <nav class="account-actions" aria-label="Navegación principal">
+      <a routerLink="/dashboard" routerLinkActive="current" ariaCurrentWhenActive="page">Inicio</a>
+      <a routerLink="/careers" routerLinkActive="current" ariaCurrentWhenActive="page">Carreras</a>
+      <a routerLink="/profile" routerLinkActive="current" ariaCurrentWhenActive="page">Mi perfil</a>
+      <button class="secondary-button" type="button" (click)="auth.logout()">Cerrar sesión</button>
+    </nav>
+  </div>
+</header>

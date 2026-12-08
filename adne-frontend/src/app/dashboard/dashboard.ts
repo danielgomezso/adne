@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { catchError, combineLatest, finalize, forkJoin, from, map, of, startWith, switchMap, tap, timer } from 'rxjs';
 import { AcademicService, type CalendarEntry, type Course, type Term } from '../core/academic.service';
 import { apiErrorMessage } from '../core/api-error';
 import { AuthService } from '../core/auth.service';
+import { AcademicHeader } from '../layout/academic-header';
 import { AcademicCalendar } from './academic-calendar';
 import { dailyQuote } from './daily-quote';
 import { formatDate, localDateKey } from './dashboard-dates';
@@ -18,7 +18,7 @@ type DetailState =
 
 @Component({
   selector: 'adne-dashboard',
-  imports: [AcademicCalendar, ReactiveFormsModule, RouterLink],
+  imports: [AcademicCalendar, AcademicHeader, ReactiveFormsModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -185,10 +185,6 @@ export class DashboardPage {
     ).subscribe({
       error: error => this.reportError.set(apiErrorMessage(error, 'No se pudo descargar el reporte. Inténtalo de nuevo.')),
     });
-  }
-
-  protected logout(): void {
-    this.auth.logout();
   }
 
   private selectTerm(id: string): void {

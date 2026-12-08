@@ -60,8 +60,8 @@ export class AcademicService {
     return this.http.get<CalendarEntry[]>(this.termUrl(termId) + '/evaluations');
   }
 
-  listCourses(termId: string) {
-    return this.http.get<Course[]>(environment.apiUrl + '/courses', { params: { termId } });
+  listCourses(termId?: string) {
+    return this.http.get<Course[]>(environment.apiUrl + '/courses', { params: termId === undefined ? {} : { termId } });
   }
 
   private termUrl(id: string): string {
