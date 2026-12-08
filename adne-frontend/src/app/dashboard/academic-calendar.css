@@ -1,10 +1,16 @@
 :host { display: block; font-variant-numeric: var(--font-numeric); }
 h3 { font-weight: var(--font-weight-semibold); }
-.month-bar, .month-controls { display: flex; align-items: center; gap: var(--space-2); }
-.month-bar { flex-wrap: wrap; justify-content: space-between; margin-bottom: var(--space-2); }
+.month-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.month-controls { display: flex; align-self: start; gap: var(--space-2); }
 .month-bar h3::first-letter, .day-detail h3::first-letter { text-transform: uppercase; }
-.month-bar h3 { font-size: var(--font-size-lg); }
-.today-button { min-height: 2.75rem; padding: 0 var(--space-3); }
+.month-bar h3 { font-size: var(--font-size-lg); line-height: 1.1; overflow-wrap: anywhere; }
+.today-button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 var(--space-3); }
 .month-button {
   width: 2.75rem;
   min-height: 2.75rem;
@@ -106,4 +112,9 @@ td { padding: 2px; }
   .day-markers .marker { width: clamp(.625rem, 3.1vw, .8125rem); font-size: clamp(.5rem, 2.5vw, .625rem); }
   .day-actions { display: grid; }
   .day-actions button { width: 100%; }
+}
+@media (max-width: 24rem) {
+  .month-bar, .month-controls { gap: var(--space-1); }
+  .month-bar h3 { font-size: var(--font-size-base); }
+  .today-button { padding-inline: var(--space-2); }
 }
