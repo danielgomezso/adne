@@ -1,0 +1,16 @@
+name: Check production database connectivity
+
+on:
+  schedule:
+    - cron: '0 14 */5 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - name: Query the production health endpoint
+        run: curl --fail --silent --show-error --max-time 90 --retry 3 --retry-delay 20 "https://adne-api-t7l1.onrender.com/api/health"
