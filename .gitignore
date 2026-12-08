@@ -12,6 +12,7 @@ coverage/
 *.key
 *.jks
 *.log
+*.tmp
 *.iml
 .idea/
 .vscode/
