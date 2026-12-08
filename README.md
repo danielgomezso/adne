@@ -32,7 +32,7 @@ For a category with a fixed number of assessments, each assessment receives the 
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | Angular 22, TypeScript, RxJS, Tailwind CSS, jsPDF, and Vitest |
+| Frontend | Angular 22, TypeScript, RxJS, Tailwind CSS, Chart.js, jsPDF, and Vitest |
 | Backend | Java 21, Spring Boot, Spring Security with JWT, Spring Data JPA, JDBC, and OpenAPI |
 | Database | PostgreSQL on Supabase with Flyway migrations |
 | Deployment | GitHub Actions and GitHub Pages for the frontend, Docker and Render for the API |
@@ -45,6 +45,7 @@ flowchart LR
     Api -->|"Versioned migrations"| Flyway["Flyway"]
     Flyway --> Database
     Web -->|"Local export"| Report["PDF report · jsPDF"]
+    Actions["GitHub Actions · keep-alive"] -->|"GET /api/health"| Api
 ```
 
 ## Repository layout
@@ -53,9 +54,9 @@ flowchart LR
 | --- | --- |
 | [`adne-frontend/`](adne-frontend/) | Web app, visual identity, and interface tests |
 | [`adne-backend/`](adne-backend/) | REST API, authentication, academic rules, and Flyway migrations |
-| [`database/`](database/) | [SQL schema](database/01_schema.sql), [demo account data](database/02_seed_demo.sql), and [entity–relationship diagram](database/erd.md) with an [SVG version](database/erd.svg) |
-| [`docs/`](docs/) | Reserved for the project's technical PDF |
-| [`video/`](video/) | Reserved for the project's video demo |
+| [`database/`](database/) | [SQL schema](database/01_schema.sql), [demo account data](database/02_seed_demo.sql), and the ERD in [Mermaid](database/erd.md), [SVG](database/erd.svg), and [high-resolution PNG](database/erd.png) |
+| [`docs/`](docs/) | Technical portfolio with eight application screenshots in [Spanish](docs/ADNE_Documentacion_Tecnica_ES.pdf) and [English](docs/ADNE_Technical_Documentation_EN.pdf) |
+| [`video/`](video/) | Reserved for the demo video. You can try [ADNE live](https://danielgomezso.github.io/adne/) or run it locally using the steps below. |
 
 ## Run locally
 
@@ -90,4 +91,21 @@ You need Git, JDK 21, Node.js 26 with npm, and PostgreSQL. The steps below use D
 
    Open [localhost:4200](http://localhost:4200). To verify the frontend, run `npm test` and `npm run build` from `adne-frontend`. To test the backend, run `./mvnw test` from `adne-backend`, or `.\mvnw.cmd test` in PowerShell.
 
-Changes pushed to `main` trigger the GitHub Pages workflow and the automatic API deployment configured in [`render.yaml`](render.yaml).
+### In-memory demo
+
+For a disposable demo with H2, open PowerShell in `adne-backend` and run the following. The database and any edits disappear when the process stops.
+
+```powershell
+$env:DB_URL = 'jdbc:h2:mem:adne;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS adne'
+$env:DB_USER = 'sa'
+$env:JWT_SECRET = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+.\mvnw.cmd spring-boot:run '-Dspring-boot.run.useTestClasspath=true' '-Dspring-boot.run.arguments=--spring.datasource.password='
+```
+
+Start the frontend as in step 4 and use the public demo credentials above.
+
+### Production
+
+Changes pushed to `main` trigger the GitHub Pages workflow and the automatic API deployment configured in [`render.yaml`](render.yaml). The Pages build serves the Angular application under `/adne/` and uses its generated `404.html` for direct navigation to application routes.
+
+The [keep-alive workflow](.github/workflows/keep-alive.yml) calls the Render health endpoint at 14:00 UTC on days 1, 6, 11, 16, 21, 26, and 31 when present. The endpoint runs `SELECT 1` in PostgreSQL and returns HTTP 503 if the database is unavailable. The workflow also supports manual runs.
