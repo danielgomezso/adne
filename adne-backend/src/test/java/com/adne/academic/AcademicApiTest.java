@@ -83,6 +83,38 @@ class AcademicApiTest {
     }
 
     @Test
+    void savesCourseAndRubricsAtomicallyAndRebalancesWeights() throws Exception {
+        String courseUrl = "/api/courses/" + course;
+        String categories = courseUrl + "/categories";
+        String exam = create(categories, Map.of("name", "Exam", "weight", 60));
+        String labs = create(categories, Map.of("name", "Labs", "weight", 40));
+        var input = Map.of("name", "Database Systems", "degreeId", degree, "termId", term);
+        var drafts = List.of(
+                Map.of("id", exam, "category", Map.of("name", "Exam", "weight", 80)),
+                Map.of("id", labs, "category", Map.of("name", "Labs", "weight", 20, "expectedCount", 3)));
+
+        request(owner, put(courseUrl + "/plan"), Map.of("course", input, "categories", drafts, "removedCategoryIds", List.of()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.configuredWeight").value(100));
+        request(owner, get(categories + "/" + labs), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.weight").value(20)).andExpect(jsonPath("$.expectedCount").value(3));
+
+        create(categories + "/" + exam + "/evaluations",
+                Map.of("title", "Midterm", "dueDate", "2020-02-01", "totalPoints", 100));
+        var blocked = Map.of("name", "Discarded", "degreeId", degree, "termId", term);
+        request(owner, put(courseUrl + "/plan"), Map.of("course", blocked, "categories", List.of(), "removedCategoryIds", List.of(exam)))
+                .andExpect(status().isConflict());
+        request(owner, get(courseUrl), null).andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Database Systems"));
+        request(owner, get(categories + "/" + exam + "/evaluations"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+
+        var excessive = List.of(Map.of("category", Map.of("name", "Labs", "weight", 60)),
+                Map.of("category", Map.of("name", "Exam", "weight", 50)));
+        request(owner, post("/api/courses/plan"), Map.of("course", blocked, "categories", excessive, "removedCategoryIds", List.of()))
+                .andExpect(status().isConflict());
+        request(owner, get("/api/courses"), null).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
     void concurrentCategoryWritesRespectTheSameCourseBudget() throws Exception {
         String categories = "/api/courses/" + course + "/categories";
         create(categories, Map.of("name", "Project", "weight", 40));

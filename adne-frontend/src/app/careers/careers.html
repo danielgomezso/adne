@@ -120,7 +120,7 @@
   <ul class="course-list">
     @for (course of courses; track course.id) {
       <li>
-        <span>{{ course.name }}</span>
+        <a class="text-link" routerLink="/courses" [queryParams]="{ course: course.id }">{{ course.name }}</a>
         @if (course.code) { <span class="course-code">{{ course.code }}</span> }
       </li>
     }

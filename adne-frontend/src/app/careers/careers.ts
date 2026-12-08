@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { AcademicService, type Course, type Term } from '../core/academic.service';
 import { apiErrorMessage } from '../core/api-error';
@@ -30,7 +31,7 @@ function validatePlanUrl(control: AbstractControl<string>) {
 
 @Component({
   selector: 'adne-careers',
-  imports: [AcademicHeader, NgTemplateOutlet, ReactiveFormsModule],
+  imports: [AcademicHeader, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
   templateUrl: './careers.html',
   styleUrl: './careers.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

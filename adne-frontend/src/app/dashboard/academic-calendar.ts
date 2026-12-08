@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 import type { CalendarEntry, Term } from '../core/academic.service';
-import { calendarDate, formatDay, formatMonth, formatPoints } from './dashboard-dates';
+import { calendarDate, formatDay, formatMonth, formatPoints } from '../core/academic-dates';
 
 interface CalendarDay {
   key: string;

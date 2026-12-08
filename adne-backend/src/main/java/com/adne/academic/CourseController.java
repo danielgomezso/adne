@@ -14,9 +14,11 @@ import static com.adne.academic.AcademicModels.*;
 @RequestMapping("/api/courses")
 class CourseController {
     private final CourseService courses;
+    private final CoursePlanService plans;
 
-    CourseController(CourseService courses) {
+    CourseController(CourseService courses, CoursePlanService plans) {
         this.courses = courses;
+        this.plans = plans;
     }
 
     @GetMapping
@@ -31,6 +33,12 @@ class CourseController {
         return courses.create(jwt.getSubject(), input);
     }
 
+    @PostMapping("/plan")
+    @ResponseStatus(HttpStatus.CREATED)
+    Course createPlan(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CoursePlanInput input) {
+        return plans.save(jwt.getSubject(), null, input);
+    }
+
     @GetMapping("/{id}")
     Course course(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
         return courses.course(jwt.getSubject(), id);
@@ -40,6 +48,12 @@ class CourseController {
     Course update(@AuthenticationPrincipal Jwt jwt, @PathVariable String id,
                   @Valid @RequestBody CourseInput input) {
         return courses.update(jwt.getSubject(), id, input);
+    }
+
+    @PutMapping("/{id}/plan")
+    Course updatePlan(@AuthenticationPrincipal Jwt jwt, @PathVariable String id,
+                      @Valid @RequestBody CoursePlanInput input) {
+        return plans.save(jwt.getSubject(), id, input);
     }
 
     @DeleteMapping("/{id}")

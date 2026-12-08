@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-variant-numeric: var(--font-numeric);
+}
+.courses { width: min(100% - 3rem, 70rem); margin-inline: auto; padding-block: clamp(1.5rem, 4vw, 3rem) 4rem; }
+.page-heading, .detail-heading, .section-heading, .actions, .row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.page-heading, .detail-heading, .section-heading { justify-content: space-between; }
+.page-heading, .detail-heading { margin-bottom: var(--space-6); }
+.page-heading h1 { font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); }
+.page-heading p, .detail-heading p, .category .section-heading p, .empty-panel p { margin-top: var(--space-1); }
+.actions { gap: var(--space-2); }
+.actions button:disabled { cursor: default; }
+.setup-note, .notice:not(:empty) { margin-bottom: var(--space-4); }
+.course-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+.panel {
+  min-width: 0;
+  padding: clamp(1rem, 2.6vw, 1.5rem);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); }
+h3 { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+h4, strong { font-weight: var(--font-weight-semibold); }
+.course-directory h2 { margin-bottom: var(--space-3); font-size: var(--font-size-lg); }
+.course-directory ul, .retry { display: grid; gap: var(--space-3); }
+.course-directory a {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-button);
+}
+.course-directory a:hover { background: var(--color-surface-muted); }
+.course-directory a[aria-current="true"] { background: var(--color-border-subtle); box-shadow: inset 3px 0 var(--color-teal-deep); }
+.course-directory span, .category .section-heading p, .evaluation-list time,
+.evaluation-result, .progress-message, .scale-select label { font-size: var(--font-size-sm); }
+.archive-label {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-badge);
+  background: var(--color-surface-muted);
+  font-size: var(--font-size-sm);
+}
+.retry button { justify-self: start; }
+.detail-heading .secondary-button, .category .secondary-button { min-height: 2.75rem; padding-inline: var(--space-3); }
+.progress-section {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-muted);
+}
+.progress-section .section-heading p { font-size: var(--font-size-sm); }
+.progress-track {
+  display: flex;
+  height: 1.25rem;
+  margin-block: var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-badge);
+}
+.progress-track span { flex: none; }
+.earned { background: var(--color-teal-deep); }
+.lost { background: repeating-linear-gradient(135deg, var(--color-teal-mid) 0 5px, var(--color-teal-deep) 5px 7px); }
+.remaining { background: var(--color-white); }
+.progress-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
+.progress-legend div, .progress-legend dt { display: flex; align-items: center; gap: var(--space-1); }
+.progress-legend dt { font-size: var(--font-size-sm); }
+.progress-legend dd { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
+.swatch { width: .8rem; height: .8rem; border: 1px solid var(--color-control-border); border-radius: var(--radius-badge); }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.metrics div {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-button);
+  background: var(--color-white);
+}
+.metrics dt { font-size: var(--font-size-sm); }
+.metrics dd { margin-top: var(--space-1); font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+.metrics small { font-size: var(--font-size-sm); font-weight: var(--font-weight-regular); }
+.progress-message { margin-top: var(--space-3); }
+.assessments { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.scale-select { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.scale-select label { font-weight: var(--font-weight-medium); }
+.scale-select select {
+  min-height: 2.75rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-input);
+  background: var(--color-white);
+  font: inherit;
+}
+.category { padding: var(--space-4); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card); }
+.category h4 { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.category h4 span { padding-inline: var(--space-2); border-radius: var(--radius-badge); background: var(--color-border-subtle); }
+.category-empty, .evaluation-list { margin-top: var(--space-3); }
+.evaluation-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(6rem, .85fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-border-subtle);
+}
+.evaluation-name { display: grid; }
+.evaluation-result { font-weight: var(--font-weight-medium); }
+.row-actions { gap: var(--space-2); }
+.row-actions button { min-height: 2.5rem; font-size: var(--font-size-sm); }
+@media (max-width: 53rem) {
+  .course-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 36rem) {
+  .courses { width: calc(100% - 1.5rem); }
+  .actions button { padding-inline: var(--space-3); }
+  .progress-section, .category { padding: var(--space-3); }
+  .evaluation-list li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 20rem) {
+  .metrics { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, combineLatest, finalize, forkJoin, from, map, of, startWith, switchMap, tap, timer } from 'rxjs';
+import { catchError, combineLatest, finalize, forkJoin, map, of, startWith, switchMap, timer } from 'rxjs';
+import { formatDate, localDateKey } from '../core/academic-dates';
 import { AcademicService, type CalendarEntry, type Course, type Term } from '../core/academic.service';
 import { apiErrorMessage } from '../core/api-error';
 import { AuthService } from '../core/auth.service';
 import { AcademicHeader } from '../layout/academic-header';
+import { TermReportService } from '../reports/term-report.service';
 import { AcademicCalendar } from './academic-calendar';
 import { dailyQuote } from './daily-quote';
-import { formatDate, localDateKey } from './dashboard-dates';
 
 type TermDetails = { courses: Course[]; evaluations: CalendarEntry[] };
 type DetailState =
@@ -25,6 +26,7 @@ type DetailState =
 })
 export class DashboardPage {
   private readonly academics = inject(AcademicService);
+  private readonly reports = inject(TermReportService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly archiveDialog = viewChild.required<ElementRef<HTMLDialogElement>>('archiveDialog');
@@ -177,10 +179,8 @@ export class DashboardPage {
     if (this.downloading() || this.saving()) return;
     this.downloading.set(true);
     this.reportError.set('');
-    forkJoin({ renderer: from(import('./term-report')), data: this.loadDetails(term.id) }).pipe(
+    this.reports.download(term).pipe(
       takeUntilDestroyed(this.destroyRef),
-      tap(({ renderer, data }) => renderer.createTermReport(term, data.courses, data.evaluations)
-        .save(`adne-reporte-${term.startDate}.pdf`)),
       finalize(() => this.downloading.set(false)),
     ).subscribe({
       error: error => this.reportError.set(apiErrorMessage(error, 'No se pudo descargar el reporte. Inténtalo de nuevo.')),

@@ -1,5 +1,6 @@
 package com.adne.academic;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -10,6 +11,7 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 public final class AcademicModels {
     private AcademicModels() {}
@@ -46,6 +48,13 @@ public final class AcademicModels {
             @Positive Integer expectedCount) {}
 
     public record Category(String id, String courseId, String name, BigDecimal weight, Integer expectedCount) {}
+
+    public record CategoryDraft(@Size(max = 36) String id, @NotNull @Valid CategoryInput category) {}
+
+    public record CoursePlanInput(
+            @NotNull @Valid CourseInput course,
+            @NotNull List<@NotNull @Valid CategoryDraft> categories,
+            @NotNull List<@NotBlank @Size(max = 36) String> removedCategoryIds) {}
 
     public record EvaluationInput(
             @NotBlank @Size(max = 160) String title,

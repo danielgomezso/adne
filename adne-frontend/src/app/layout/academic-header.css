@@ -25,6 +25,7 @@
 @media (max-width: 36rem) {
   .account-bar { align-items: flex-start; flex-direction: column; width: calc(100% - 1.5rem); gap: 0; padding-bottom: var(--space-2); }
   .wordmark img { width: 5.5rem; }
-  .account-actions { gap: var(--space-1); width: 100%; justify-content: space-between; font-size: var(--font-size-sm); }
-  .account-actions a, .account-actions .secondary-button { padding-inline: var(--space-2); font-size: inherit; }
+  .account-actions { gap: 0; width: 100%; justify-content: space-between; font-size: var(--font-size-sm); }
+  .account-actions a { padding-inline: var(--space-1); }
+  .account-actions .secondary-button { padding-inline: var(--space-2); font-size: inherit; }
 }

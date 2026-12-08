@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { autoTable, type RowInput } from 'jspdf-autotable';
 import type { CalendarEntry, Course, Term } from '../core/academic.service';
-import { formatDate } from './dashboard-dates';
+import { formatDate } from '../core/academic-dates';
 
 const points = new Intl.NumberFormat('es-CR', { maximumFractionDigits: 2 });
 const margin = 14;

@@ -1,0 +1,68 @@
+<dialog #dialog class="editor" aria-labelledby="evaluation-editor-title" (cancel)="close(dialog, $event)">
+  <h2 id="evaluation-editor-title">{{ context()?.evaluation ? 'Editar evaluación' : 'Nueva evaluación' }}</h2>
+  <p class="editor-context">{{ context()?.category?.name }}</p>
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="form-stack" novalidate>
+    <fieldset class="form-stack" [disabled]="pending()">
+      <div class="form-field">
+        <label for="evaluation-title">Nombre de la evaluación</label>
+        <input id="evaluation-title" formControlName="title" maxlength="160" required autofocus
+          [attr.aria-invalid]="submitted() && form.controls.title.invalid">
+        @if (submitted() && form.controls.title.invalid) { <p class="field-note">Ingresa el nombre de la evaluación.</p> }
+      </div>
+      <div class="field-grid">
+        <div class="form-field">
+          <label for="evaluation-date">Fecha</label>
+          <input id="evaluation-date" type="date" formControlName="dueDate" required
+            [min]="context()?.term?.startDate ?? ''" [max]="context()?.term?.endDate ?? ''"
+            [attr.aria-invalid]="submitted() && dateInvalid()">
+          @if (submitted() && dateInvalid()) { <p class="field-note">Ingresa una fecha dentro del ciclo lectivo.</p> }
+        </div>
+        <div class="form-field">
+          <label for="evaluation-total">Puntos posibles</label>
+          <input id="evaluation-total" type="number" formControlName="totalPoints" min="0.01" max="99999999.99" step="0.01" required
+            [attr.aria-invalid]="submitted() && form.controls.totalPoints.invalid">
+          @if (submitted() && form.controls.totalPoints.invalid) {
+            <p class="field-note">Ingresa un total mayor que cero con hasta dos decimales.</p>
+          }
+        </div>
+      </div>
+
+      <section class="score-fields" aria-labelledby="score-heading">
+        <h3 id="score-heading">Resultado</h3>
+        <p id="score-help" class="field-note">Completa una escala y las demás se convierten automáticamente. Déjala vacía si falta calificar.</p>
+        <div class="score-grid">
+          @for (scale of scales; track scale.value) {
+            <div class="form-field">
+              <label [for]="'evaluation-score-' + scale.value">{{ scale.value === 'points' ? 'Puntos obtenidos' : scale.label }}</label>
+              <input #result [id]="'evaluation-score-' + scale.value" type="number" min="0" step="0.01"
+                [value]="scoreFor(scale.value)" [max]="scale.value === 'points' ? (form.controls.totalPoints.value ?? 99999999.99) : 100"
+                [attr.aria-invalid]="scale.value === score().scale && !!scoreError()"
+                [attr.aria-describedby]="scoreError() ? 'score-help score-error' : 'score-help'"
+                (input)="setScore(scale.value, result.value)">
+            </div>
+          }
+        </div>
+        @if (scoreError()) { <p id="score-error" class="form-error" role="alert">{{ scoreError() }}</p> }
+      </section>
+    </fieldset>
+
+    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+    <div class="editor-actions">
+      <button class="secondary-button" type="button" [disabled]="pending()" (click)="close(dialog)">Cancelar</button>
+      <button class="primary-button" type="submit" [disabled]="pending()">{{ pending() ? 'Guardando…' : 'Guardar evaluación' }}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog #deletion class="editor delete-editor" aria-labelledby="evaluation-delete-title" (cancel)="close(deletion, $event)">
+  <h2 id="evaluation-delete-title">¿Eliminar la evaluación?</h2>
+  <p class="editor-context">Se eliminará {{ context()?.evaluation?.title }} y su resultado.</p>
+  @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+  <div class="editor-actions">
+    <button class="secondary-button" type="button" autofocus [disabled]="pending()" (click)="close(deletion)">Cancelar</button>
+    <button class="primary-button" type="button" [disabled]="pending()" (click)="confirmDelete()">
+      {{ pending() ? 'Eliminando…' : 'Sí, eliminar evaluación' }}
+    </button>
+  </div>
+</dialog>

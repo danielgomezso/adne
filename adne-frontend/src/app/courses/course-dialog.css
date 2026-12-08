@@ -1,0 +1,66 @@
+.editor {
+  position: fixed;
+  inset: 0;
+  width: min(42rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-modal);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  font-variant-numeric: var(--font-numeric);
+  overflow-wrap: anywhere;
+}
+.editor::backdrop { background: color-mix(in srgb, var(--color-teal-deep) 62%, transparent); }
+.editor h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); }
+.editor h3 { font-weight: var(--font-weight-semibold); }
+.editor-context { margin-block: var(--space-1) var(--space-4); }
+.editor .form-field select {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-input);
+  color: var(--color-text);
+  background: var(--color-white);
+  font: inherit;
+}
+.editor fieldset { min-width: 0; }
+.field-note { font-size: var(--font-size-sm); font-weight: var(--font-weight-regular); }
+.editor-actions, .editor-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.editor-row { justify-content: space-between; }
+.editor-row .secondary-button { min-height: 2.75rem; padding-inline: var(--space-3); }
+.category-fields { display: grid; gap: var(--space-3); }
+.category-row {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+}
+.category-row legend { padding-inline: var(--space-2); font-weight: var(--font-weight-medium); }
+.remove-category { margin-inline-start: auto; font-size: var(--font-size-sm); }
+.remove-category:disabled { cursor: default; }
+.weight-total {
+  padding: var(--space-3);
+  border-inline-start: 3px solid var(--color-teal-deep);
+  border-radius: var(--radius-button);
+  background: var(--color-surface-muted);
+}
+.weight-total strong { font-weight: var(--font-weight-semibold); }
+.weight-total p { font-size: var(--font-size-sm); }
+.score-fields { display: grid; gap: var(--space-2); }
+.score-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.delete-editor { width: min(29rem, calc(100% - 1.5rem)); }
+.delete-editor .form-error { margin-bottom: var(--space-3); }
+@media (max-width: 34rem) {
+  .score-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,196 @@
+<adne-academic-header />
+
+<main class="courses">
+  <header class="page-heading">
+    <div>
+      <h1>Cursos y Calificaciones</h1>
+      <p>Organiza tus evaluaciones y consulta cuánto te falta para aprobar.</p>
+    </div>
+    @if (!loading() && !loadError()) {
+      <div class="actions">
+        @if (reportTerm(); as term) {
+          <button class="secondary-button" type="button" [disabled]="downloading()"
+            [attr.aria-label]="'Descargar PDF de ' + term.name" (click)="downloadReport(term)">
+            {{ downloading() ? 'Preparando PDF…' : 'Reporte semestral PDF' }}
+          </button>
+        }
+        <button class="primary-button" type="button" [disabled]="!activeTerm() || !degrees().length" (click)="openCourseEditor()">Nuevo curso</button>
+      </div>
+    }
+  </header>
+
+  @if (loading()) {
+    <p class="panel" role="status">Cargando tus cursos…</p>
+  } @else if (loadError()) {
+    <div class="panel retry">
+      <p role="alert">{{ loadError() }}</p>
+      <button class="secondary-button" type="button" (click)="load()">Volver a intentar</button>
+    </div>
+  } @else {
+    @if (!activeTerm() || !degrees().length) {
+      <p class="setup-note">
+        Para crear un curso necesitas
+        @if (!activeTerm()) { <a class="text-link" routerLink="/dashboard">un ciclo activo</a> }
+        @if (!activeTerm() && !degrees().length) { y }
+        @if (!degrees().length) { <a class="text-link" routerLink="/careers">una carrera</a> }.
+      </p>
+    }
+    <p class="notice" role="status">{{ notice() }}</p>
+    @if (reportError()) { <p class="form-error notice" role="alert">{{ reportError() }}</p> }
+
+    @if (selectedCourse(); as course) {
+      <div class="course-layout">
+        <nav class="panel course-directory" aria-labelledby="directory-label">
+          <h2 id="directory-label">Mis cursos</h2>
+          <ul>
+            @for (item of listedCourses(); track item.id) {
+              <li>
+                <a routerLink="/courses" [queryParams]="{ course: item.id }" [attr.aria-current]="course.id === item.id ? 'true' : null">
+                  <strong>{{ item.name }}</strong>
+                  <span>{{ item.code ? item.code + ' · ' : '' }}{{ termsById().get(item.termId)?.name ?? 'Ciclo sin identificar' }}</span>
+                  @if (termsById().get(item.termId)?.archived) { <span class="archive-label">Archivado</span> }
+                </a>
+              </li>
+            }
+          </ul>
+        </nav>
+
+        <article class="panel course-detail" aria-labelledby="course-heading">
+          @let state = detail();
+          @let term = selectedTerm();
+          <header class="detail-heading">
+            <div>
+              <h2 id="course-heading">{{ course.name }}</h2>
+              <p>{{ degreesById().get(course.degreeId)?.name }} · {{ term?.name ?? 'Ciclo sin identificar' }}</p>
+              @if (term?.archived) { <p class="archive-label">Ciclo archivado · Solo lectura</p> }
+            </div>
+            @if (term && !term.archived && state?.status === 'ready') {
+              <button class="secondary-button" type="button" (click)="editCourse(course, state.groups)">Editar curso</button>
+            }
+          </header>
+
+          @if (state?.status === 'ready') {
+            @if (progress(); as result) {
+              <section class="progress-section" aria-labelledby="progress-heading">
+                <div class="section-heading">
+                  <h3 id="progress-heading">Progreso del curso</h3>
+                  <p>Nota mínima para aprobar <strong>{{ formatNumber(course.passingGrade) }} / 100</strong></p>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                  <span class="earned" [style.width.%]="result.earned"></span>
+                  <span class="lost" [style.width.%]="result.lost"></span>
+                  <span class="remaining" [style.width.%]="result.pending"></span>
+                </div>
+                <dl class="progress-legend">
+                  <div><dt><span class="swatch earned" aria-hidden="true"></span> Ganado</dt><dd>{{ formatNumber(result.earned) }} %</dd></div>
+                  <div><dt><span class="swatch lost" aria-hidden="true"></span> Perdido</dt><dd>{{ formatNumber(result.lost) }} %</dd></div>
+                  <div><dt><span class="swatch remaining" aria-hidden="true"></span> Pendiente</dt><dd>{{ formatNumber(result.pending) }} %</dd></div>
+                </dl>
+                <dl class="metrics">
+                  <div><dt>Nota acumulada</dt><dd>{{ formatNumber(result.earned) }} <small>/ 100</small></dd></div>
+                  <div><dt>Porcentaje evaluado</dt><dd>{{ formatNumber(result.evaluated) }} <small>%</small></dd></div>
+                  <div><dt>Cuánto falta para aprobar</dt><dd>{{ formatNumber(result.needed) }} <small>puntos sobre 100</small></dd></div>
+                  <div>
+                    <dt>Nota mínima promedio en el porcentaje restante</dt>
+                    <dd>
+                      @if (result.requiredAverage !== null) {
+                        {{ formatNumber(result.requiredAverage) }} <small>/ 100</small>
+                      } @else {
+                        Sin porcentaje restante
+                      }
+                    </dd>
+                  </div>
+                </dl>
+                @if (result.passed) {
+                  <p class="progress-message">Ya alcanzaste la nota mínima para aprobar.</p>
+                } @else if (!result.canPass) {
+                  <p class="progress-message">El porcentaje restante no alcanza para llegar a la nota mínima con la ponderación actual.</p>
+                }
+                @if (assignedWeight() < 100) {
+                  <p class="progress-message">Falta asignar {{ formatNumber(100 - assignedWeight()) }} % del curso. Ese porcentaje sigue pendiente.</p>
+                }
+              </section>
+            }
+
+            <section class="assessments" aria-labelledby="assessments-heading">
+              <div class="section-heading">
+                <h3 id="assessments-heading">Rubros y evaluaciones</h3>
+                @if (state.groups.length) {
+                  <div class="scale-select">
+                    <label for="result-scale">Mostrar resultados en</label>
+                    <select id="result-scale" [formControl]="scaleControl">
+                      @for (item of scales; track item.value) { <option [value]="item.value">{{ item.label }}</option> }
+                    </select>
+                  </div>
+                }
+              </div>
+
+              @for (group of state.groups; track group.category.id) {
+                @let category = group.category;
+                @let isFull = category.expectedCount !== null && group.evaluations.length >= category.expectedCount;
+                <section class="category" [attr.aria-labelledby]="'category-' + category.id">
+                  <div class="section-heading">
+                    <div>
+                      <h4 [id]="'category-' + category.id">{{ category.name }} <span>{{ formatNumber(category.weight) }} %</span></h4>
+                      <p>
+                        @if (category.expectedCount !== null) {
+                          {{ group.evaluations.length }} de {{ category.expectedCount }} evaluaciones registradas
+                        } @else {
+                          Por definir · {{ group.evaluations.length }} {{ group.evaluations.length === 1 ? 'evaluación registrada' : 'evaluaciones registradas' }}
+                        }
+                        @if (evaluationWeight(group)) { · {{ formatNumber(evaluationWeight(group)) }} % por evaluación }
+                      </p>
+                    </div>
+                    @if (term && !term.archived && !isFull) {
+                      <button class="secondary-button" type="button" (click)="editEvaluation(category)">Agregar evaluación</button>
+                    }
+                  </div>
+                  @if (group.evaluations.length) {
+                    <ul class="evaluation-list">
+                      @for (evaluation of group.evaluations; track evaluation.id) {
+                        <li>
+                          <div class="evaluation-name">
+                            <strong>{{ evaluation.title }}</strong>
+                            <time [attr.datetime]="evaluation.dueDate">{{ formatDate(evaluation.dueDate) }}</time>
+                          </div>
+                          <p class="evaluation-result">{{ formatResult(evaluation, scale()) }}</p>
+                          @if (term && !term.archived) {
+                            <div class="row-actions">
+                              <button class="text-link" type="button" [attr.aria-label]="'Editar ' + evaluation.title"
+                                (click)="editEvaluation(category, evaluation)">Editar</button>
+                              <button class="text-link" type="button" [attr.aria-label]="'Eliminar ' + evaluation.title"
+                                (click)="deleteEvaluation(category, evaluation)">Eliminar</button>
+                            </div>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="category-empty">Este rubro aún no tiene evaluaciones registradas.</p>
+                  }
+                </section>
+              } @empty {
+                <p>Aún no hay rubros configurados para este curso.</p>
+              }
+            </section>
+          } @else if (state?.status === 'error') {
+            <div class="retry">
+              <p role="alert">{{ state.message }}</p>
+              <button class="secondary-button" type="button" (click)="reloadDetails()">Volver a intentar</button>
+            </div>
+          } @else {
+            <p role="status">Cargando rubros y evaluaciones…</p>
+          }
+        </article>
+      </div>
+    } @else {
+      <section class="panel empty-panel" aria-labelledby="empty-heading">
+        <h2 id="empty-heading">Aún no tienes cursos</h2>
+        <p>Agrega un curso para configurar sus rubros y registrar tus calificaciones.</p>
+      </section>
+    }
+  }
+</main>
+
+<adne-course-editor [degrees]="degrees()" (saved)="courseSaved($event)" />
+<adne-evaluation-editor (changed)="reloadDetails()" />
