@@ -3,7 +3,6 @@ import {
   type OnDestroy,
 } from '@angular/core';
 import { GameAudio } from './game-audio';
-import { SoundToggle } from './sound-toggle';
 
 interface Rectangle { x: number; y: number; width: number; height: number; }
 interface Obstacle extends Rectangle { airborne: boolean; }
@@ -15,7 +14,6 @@ const jumpKeys = [' ', 'ArrowUp'];
 
 @Component({
   selector: 'adne-dino-runner',
-  imports: [SoundToggle],
   templateUrl: './dino-runner.html',
   styleUrl: './dino-runner.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
