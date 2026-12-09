@@ -4,6 +4,13 @@ VALUES (
     '$2b$12$xCyVdyrNVSep2vo.rvxxhe30yvewlJNdvrKd8PVaCaiqYKOPwgah6', 70, TRUE
 );
 
+INSERT INTO schedule_blocks
+    (id, student_id, group_id, course_name, course_code, classroom, day_of_week, start_time, end_time, color_hex)
+VALUES
+    ('60000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', '61000000-0000-4000-8000-000000000001', 'Bases de Datos I', 'BD-201', 'Lab 02', 1, TIME '09:00:00', TIME '10:50:00', '#033E44'),
+    ('60000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001', '61000000-0000-4000-8000-000000000001', 'Bases de Datos I', 'BD-201', 'Lab 02', 3, TIME '09:00:00', TIME '10:50:00', '#033E44'),
+    ('60000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000001', '61000000-0000-4000-8000-000000000002', 'Administración de Proyectos', 'AP-210', NULL, 2, TIME '14:00:00', TIME '15:50:00', '#27E0F5');
+
 INSERT INTO degrees (id, student_id, name, institution, notes, study_plan_url)
 VALUES
     ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', 'Ingeniería en Computación', 'Tecnológico de Costa Rica · Cartago', 'Énfasis personal en ingeniería de software y bases de datos.', 'https://tec.ac.cr/plan-bachillerato-ingenieria-computacion'),

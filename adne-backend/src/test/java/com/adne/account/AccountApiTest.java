@@ -1,6 +1,7 @@
 package com.adne.account;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -82,6 +83,13 @@ class AccountApiTest {
         int seeded = evaluationCount(templateId);
         assertThat(seeded).isPositive();
         assertThat(evaluationCount(firstId)).isEqualTo(seeded);
+        JsonNode schedule = json(mvc.perform(get("/api/schedule").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].daysOfWeek.length()").value(2)));
+        mvc.perform(delete("/api/schedule/" + schedule.get(0).path("id").asText()).header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/schedule").header("Authorization", "Bearer " + second.path("accessToken").asText()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
         reset(token, false).andExpect(status().isBadRequest());
         assertThat(evaluationCount(firstId)).isEqualTo(seeded);
         reset(token, true).andExpect(status().isNoContent());

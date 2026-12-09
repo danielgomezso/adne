@@ -34,6 +34,7 @@ class DemoSessions {
         Student session = students.saveAndFlush(Student.demoSession(template, LocalDateTime.ofInstant(expiresAt, ZoneOffset.UTC)));
         String owner = template.id();
         Map<String, String> owners = Map.of(owner, session.id());
+        copySchedule(owner, session.id());
         Date start = jdbc.queryForObject("select min(start_date) from academic_terms where student_id = ? and archived = false",
                 Date.class, owner);
         long days = start == null ? 0 : ChronoUnit.DAYS.between(start.toLocalDate().plusWeeks(6), LocalDate.now(clock));
@@ -53,6 +54,25 @@ class DemoSessions {
                 "category_id in (select c.id from assessment_categories c join courses k on k.id = c.course_id where k.student_id = ?)",
                 owner, Map.of("category_id", categories), days);
         return session;
+    }
+
+    private void copySchedule(String owner, String session) {
+        Map<String, String> groups = new HashMap<>();
+        var blocks = jdbc.queryForList("""
+                select group_id, course_name, course_code, classroom, day_of_week, start_time, end_time, color_hex
+                from schedule_blocks where student_id = ?
+                """, owner);
+        List<Object[]> batch = blocks.stream().map(block -> new Object[] {
+                UUID.randomUUID().toString(), session,
+                groups.computeIfAbsent((String) block.get("group_id"), key -> UUID.randomUUID().toString()),
+                block.get("course_name"), block.get("course_code"), block.get("classroom"), block.get("day_of_week"),
+                block.get("start_time"), block.get("end_time"), block.get("color_hex")
+        }).toList();
+        jdbc.batchUpdate("""
+                insert into schedule_blocks
+                (id, student_id, group_id, course_name, course_code, classroom, day_of_week, start_time, end_time, color_hex)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, batch);
     }
 
     private Map<String, String> copy(String table, String attributes, String ownerFilter, String owner,
