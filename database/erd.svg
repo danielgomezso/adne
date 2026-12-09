@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1320" viewBox="0 0 1420 1320" role="img" aria-labelledby="title description" xml:lang="es">
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1390" viewBox="0 0 1420 1390" role="img" aria-labelledby="title description" xml:lang="es">
   <title id="title">ADNE · Diagrama entidad-relación</title>
-  <desc id="description">El estudiante cursa carreras, organiza ciclos y guarda documentos importantes. Cada curso pertenece a una carrera y a un ciclo del mismo estudiante. Un curso contiene rubros, un rubro incluye evaluaciones y un ciclo contiene tareas no evaluadas. Cada relación admite cero o más registros hijos por registro padre. Los recuadros enumeran las columnas, los tipos, las claves y los campos opcionales.</desc>
+  <desc id="description">El estudiante cursa carreras, organiza ciclos y guarda documentos importantes. Cada curso pertenece a una carrera y a un ciclo del mismo estudiante. Un curso contiene rubros, un rubro incluye evaluaciones con notas opcionales y un ciclo contiene tareas no evaluadas. El estudiante guarda tareas no académicas y bloques de horario. Cada relación admite cero o más registros hijos por registro padre. Los recuadros enumeran las columnas, los tipos, las claves y los campos opcionales.</desc>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&amp;display=swap');
     svg { --ink: #033E44; --paper: #FFFFFF; --line: #E1F3F5; font: 15px 'Rubik', sans-serif; fill: var(--ink); font-variant-numeric: tabular-nums }
@@ -15,7 +15,7 @@
     .dtype, .key { text-anchor: end; font-size: 14px }
     .key, .count { font-weight: 600 }
   </style>
-  <rect class="paper" width="1420" height="1320"/>
+  <rect class="paper" width="1420" height="1390"/>
   <text class="title" x="44" y="61">ADNE · Modelo de datos académico</text>
   <text class="legend" x="45" y="101">PK = clave primaria     ·     FK = clave foránea     ·     UK = valor único     ·     ? = admite NULL     ·     0..* = cero o más</text>
   <g aria-label="students → degrees">
@@ -252,7 +252,7 @@
     </g>
   </g>
   <g transform="translate(513 537)" role="group" aria-label="evaluations">
-    <rect class="card" width="394" height="219" rx="12"/>
+    <rect class="card" width="394" height="246" rx="12"/>
     <path class="bar" d="M12 0 H382 Q394 0 394 12 V47 H0 V12 Q0 0 12 0 Z"/>
     <text class="entity" x="16" y="31">evaluations</text>
     <g transform="translate(0 47)">
@@ -285,6 +285,11 @@
       <path class="divider" d="M16 0 H378"/>
       <text class="field" x="16" y="19">earned_points ?</text>
       <text class="dtype" x="332" y="19">DECIMAL(10,2)</text>
+    </g>
+    <g transform="translate(0 209)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">notes ?</text>
+      <text class="dtype" x="332" y="19">VARCHAR(1000)</text>
     </g>
   </g>
   <g transform="translate(44 818)" role="group" aria-label="calendar_tasks">
@@ -358,6 +363,109 @@
       <path class="divider" d="M16 0 H378"/>
       <text class="field" x="16" y="19">updated_at</text>
       <text class="dtype" x="332" y="19">TIMESTAMPTZ</text>
+    </g>
+  </g>
+  <g aria-label="students → non_academic_tasks and schedule_blocks">
+    <path class="edge" d="M368 447 V467 H1396 V1015 H710 V1050 M1180 1015 V1050"/>
+    <text class="count" x="377" y="463">1</text>
+    <text class="count" x="718" y="1044">0..*</text>
+    <text class="count" x="1188" y="1044">0..*</text>
+  </g>
+  <g transform="translate(513 1050)" role="group" aria-label="non_academic_tasks">
+    <rect class="card" width="394" height="246" rx="12"/>
+    <path class="bar" d="M12 0 H382 Q394 0 394 12 V47 H0 V12 Q0 0 12 0 Z"/>
+    <text class="entity" x="16" y="31">non_academic_tasks</text>
+    <g transform="translate(0 47)">
+      <text class="field" x="16" y="19">id</text>
+      <text class="dtype" x="332" y="19">VARCHAR(36)</text>
+      <text class="key" x="378" y="19">PK</text>
+    </g>
+    <g transform="translate(0 74)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">student_id</text>
+      <text class="dtype" x="332" y="19">VARCHAR(36)</text>
+      <text class="key" x="378" y="19">FK</text>
+    </g>
+    <g transform="translate(0 101)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">title</text>
+      <text class="dtype" x="332" y="19">VARCHAR(160)</text>
+    </g>
+    <g transform="translate(0 128)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">description ?</text>
+      <text class="dtype" x="332" y="19">VARCHAR(2000)</text>
+    </g>
+    <g transform="translate(0 155)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">task_date</text>
+      <text class="dtype" x="332" y="19">DATE</text>
+    </g>
+    <g transform="translate(0 182)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">created_at</text>
+      <text class="dtype" x="332" y="19">TIMESTAMPTZ</text>
+    </g>
+    <g transform="translate(0 209)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">updated_at</text>
+      <text class="dtype" x="332" y="19">TIMESTAMPTZ</text>
+    </g>
+  </g>
+  <g transform="translate(982 1050)" role="group" aria-label="schedule_blocks">
+    <rect class="card" width="394" height="327" rx="12"/>
+    <path class="bar" d="M12 0 H382 Q394 0 394 12 V47 H0 V12 Q0 0 12 0 Z"/>
+    <text class="entity" x="16" y="31">schedule_blocks</text>
+    <g transform="translate(0 47)">
+      <text class="field" x="16" y="19">id</text>
+      <text class="dtype" x="332" y="19">VARCHAR(36)</text>
+      <text class="key" x="378" y="19">PK</text>
+    </g>
+    <g transform="translate(0 74)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">student_id</text>
+      <text class="dtype" x="332" y="19">VARCHAR(36)</text>
+      <text class="key" x="378" y="19">FK</text>
+    </g>
+    <g transform="translate(0 101)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">group_id</text>
+      <text class="dtype" x="332" y="19">VARCHAR(36)</text>
+    </g>
+    <g transform="translate(0 128)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">course_name</text>
+      <text class="dtype" x="332" y="19">VARCHAR(160)</text>
+    </g>
+    <g transform="translate(0 155)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">course_code ?</text>
+      <text class="dtype" x="332" y="19">VARCHAR(40)</text>
+    </g>
+    <g transform="translate(0 182)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">classroom ?</text>
+      <text class="dtype" x="332" y="19">VARCHAR(80)</text>
+    </g>
+    <g transform="translate(0 209)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">day_of_week</text>
+      <text class="dtype" x="332" y="19">SMALLINT</text>
+    </g>
+    <g transform="translate(0 236)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">start_time</text>
+      <text class="dtype" x="332" y="19">TIME</text>
+    </g>
+    <g transform="translate(0 263)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">end_time</text>
+      <text class="dtype" x="332" y="19">TIME</text>
+    </g>
+    <g transform="translate(0 290)">
+      <path class="divider" d="M16 0 H378"/>
+      <text class="field" x="16" y="19">color_hex</text>
+      <text class="dtype" x="332" y="19">VARCHAR(7)</text>
     </g>
   </g>
 </svg>

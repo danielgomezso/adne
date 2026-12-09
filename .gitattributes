@@ -5,3 +5,4 @@
 mvnw text eol=lf
 mvnw.cmd text eol=crlf
 *.png binary
+docs/*.pdf binary
