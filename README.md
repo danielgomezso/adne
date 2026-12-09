@@ -79,7 +79,6 @@ The timetable reads the authenticated profile, registered degrees, and active co
 | [`adne-backend/`](adne-backend/) | REST API, authentication, academic rules, and Flyway migrations |
 | [`database/`](database/) | [SQL schema](database/01_schema.sql), [demo account data](database/02_seed_demo.sql), and the ERD in [Mermaid](database/erd.md), [SVG](database/erd.svg), and [high-resolution PNG](database/erd.png) |
 | [`docs/`](docs/) | Technical architecture, module reference, and visual walkthrough in [Spanish](docs/ADNE_Documentacion_Tecnica_ES.pdf) and [English](docs/ADNE_Technical_Documentation_EN.pdf) |
-| [`video/`](video/) | Reserved for the demo video. You can try [ADNE live](https://danielgomezso.github.io/adne/) or run it locally using the steps below. |
 
 ## Run locally
 
