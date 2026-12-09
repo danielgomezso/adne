@@ -1,6 +1,6 @@
 # ADNE · Administrador de Notas de Estudiantes
 
-ADNE is a web application for organizing academic terms, degree programs, study plans, courses, and assessments. Students can track their progress in each course, estimate the grade they need to pass, and download a PDF term report. Archived terms keep their courses, assessments, and calendar tasks available in a read-only history.
+ADNE is a Spanish-language web application for organizing academic terms, degree programs, study plans, courses, assessments, and weekly class timetables. Students can track their progress, estimate the grade they need to pass, and export both a term report and a weekly timetable. Archived terms keep their courses, assessments, and calendar tasks available in a read-only history.
 
 | Resource | Link |
 | --- | --- |
@@ -9,6 +9,10 @@ ADNE is a web application for organizing academic terms, degree programs, study 
 | API status | [Health endpoint on Render](https://adne-api-t7l1.onrender.com/api/health) |
 
 Si te gustó o te resultó útil este proyecto, agradecería mucho que le des una estrella (⭐) en GitHub.
+
+## Contributors and author
+
+**Daniel Gómez Solano** is the owner and lead developer of ADNE and a student of Informática Empresarial at the Universidad de Costa Rica (UCR). The **Colaboradores** button in the sign-in footer opens his author card and links to the portfolio and the project source code. [Daniel Gómez Solano's portfolio](https://danielgomezso.github.io/portafolio/)
 
 ## Demo account
 
@@ -27,16 +31,28 @@ Each demo session creates a temporary copy of the sample data so you can try the
 - **Degree programs and study plans** let you manage multiple programs, save notes, and link to an external study plan. Courses are grouped by active or archived term.
 - **Courses and grades** let you define grading categories and weights, enter assessment results as points, a percentage, or a grade out of 100, and track weighted progress in each course.
 - The **term report** uses jsPDF in the browser and includes courses, grading categories, assessments, dates, and points earned and possible.
-- The **university timetable** organizes classes in UCR-style blocks from Monday to Saturday, checks for overlapping classes, and saves the timetable locally per student. The weekly view and its editable student heading can be downloaded as a PNG or as a single landscape PDF page.
-- **My Profile** includes a Dino Runner with a personal best saved in the browser and local two-player games of Tic-Tac-Toe and Connect Four.
+- The **university timetable generator** (Generador de Horarios, `/schedule`) uses the recommended UCR format of 50-minute blocks from Monday to Saturday, from `07:00–07:50` through `21:00–21:50`. Add, edit, or remove a class using a free-text name or an active ADNE course, an optional course code and classroom or lab, one or more days, a start and end block, and a card color. It flags overlaps on shared days and saves the timetable in `localStorage` by student ID. The export preview pre-fills the student's name and ID from the profile and offers registered degrees or a custom value. The heading is editable for export. Download a high-resolution PNG or a single landscape A4 PDF generated with jsPDF.
+- **My Profile** (`/profile`) manages account data, the default passing grade, and the confirmed reset of academic data and preferences. Its **Pausa Activa — Mini-juegos** section includes **Dino Runner** on HTML5 `<canvas>` with manual start and a personal best stored per student in the browser, plus **Gato** (Tic-Tac-Toe) and **4 en Raya** (Connect Four) for two players on the same device with session scores.
 
 For a category with a fixed number of assessments, each assessment receives the category weight divided by the expected count. When the count is left open, the category weight is split among all recorded assessments, including those awaiting a grade. Adding or removing an assessment in an open-count category recalculates the weights. The cumulative grade is the sum of weighted scores, and the graded percentage is the sum of the weights of assessments that already have a grade.
+
+## Web routes
+
+| Route | Access | View |
+| --- | --- | --- |
+| `/login` | Guest | Sign-in, demo account, and contributor dialog |
+| `/register` | Guest | Account registration |
+| `/dashboard` | Signed in | Calendar, academic terms, and term report |
+| `/careers` | Signed in | Degree programs and study plans |
+| `/courses` | Signed in | Courses, grading categories, and assessments |
+| `/schedule` | Signed in | Weekly timetable generator with PNG and PDF export |
+| `/profile` | Signed in | Profile, account preferences, and Pausa Activa |
 
 ## Technology stack and architecture
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | Angular 22, TypeScript, RxJS, Tailwind CSS, Chart.js, jsPDF, and Vitest |
+| Frontend | Angular 22, TypeScript, RxJS, Tailwind CSS, Chart.js, HTML5 Canvas, jsPDF, and Vitest |
 | Backend | Java 21, Spring Boot, Spring Security with JWT, Spring Data JPA, JDBC, and OpenAPI |
 | Database | PostgreSQL on Supabase with Flyway migrations |
 | Deployment | GitHub Actions and GitHub Pages for the frontend, Docker and Render for the API |
@@ -48,9 +64,12 @@ flowchart LR
     Api -->|"JDBC · TLS"| Database[("PostgreSQL · Supabase")]
     Api -->|"Versioned migrations"| Flyway["Flyway"]
     Flyway --> Database
-    Web -->|"Local export"| Report["PDF report · jsPDF"]
+    Web -->|"Student timetable and Dino best"| Storage["Browser localStorage"]
+    Web -->|"Browser-rendered export"| Report["Term PDF · timetable PNG and PDF"]
     Actions["GitHub Actions · keep-alive"] -->|"GET /api/health"| Api
 ```
+
+The timetable reads the authenticated profile, registered degrees, and active courses through the existing API. Timetable entries and the Dino Runner personal best belong to the current browser and are keyed by student ID. The board games and their scores run in the profile view for the current session.
 
 ## Repository layout
 
@@ -59,7 +78,7 @@ flowchart LR
 | [`adne-frontend/`](adne-frontend/) | Web app, visual identity, and interface tests |
 | [`adne-backend/`](adne-backend/) | REST API, authentication, academic rules, and Flyway migrations |
 | [`database/`](database/) | [SQL schema](database/01_schema.sql), [demo account data](database/02_seed_demo.sql), and the ERD in [Mermaid](database/erd.md), [SVG](database/erd.svg), and [high-resolution PNG](database/erd.png) |
-| [`docs/`](docs/) | Technical portfolio with eight application screenshots in [Spanish](docs/ADNE_Documentacion_Tecnica_ES.pdf) and [English](docs/ADNE_Technical_Documentation_EN.pdf) |
+| [`docs/`](docs/) | Technical architecture, module reference, and visual walkthrough in [Spanish](docs/ADNE_Documentacion_Tecnica_ES.pdf) and [English](docs/ADNE_Technical_Documentation_EN.pdf) |
 | [`video/`](video/) | Reserved for the demo video. You can try [ADNE live](https://danielgomezso.github.io/adne/) or run it locally using the steps below. |
 
 ## Run locally
