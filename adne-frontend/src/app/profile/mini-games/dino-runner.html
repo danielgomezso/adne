@@ -1,6 +1,7 @@
 <div class="runner-stage">
   <canvas #canvas width="720" height="250" tabindex="0" aria-label="Pista de Dino Runner"
-    aria-describedby="runner-controls" (click)="jump()" (keydown)="handleKey($event)"
+    aria-describedby="runner-controls" [class.playing]="phase() === 'playing'"
+    (pointerdown)="tapTrack($event)" (keydown)="handleKey($event)"
     (keyup)="releaseKey($event)" (blur)="releaseDuck()">
     Tu navegador no admite el lienzo de Dino Runner.
   </canvas>
@@ -13,7 +14,9 @@
       @if (unavailable()) {
         <p role="status">Dino Runner no está disponible en este navegador.</p>
       } @else {
-        @if (phase() === 'ended') { <p role="status">Fin de la partida. Puntuación: {{ score() }}.</p> }
+        @if (phase() === 'ended') {
+          <p role="status">{{ newRecord() ? 'Nuevo récord.' : 'Fin de la partida.' }} Puntuación: {{ score() }}.</p>
+        }
         <button class="primary-button" type="button" (click)="start()">
           {{ phase() === 'ended' ? 'Reintentar' : 'Iniciar' }}
         </button>
@@ -22,9 +25,10 @@
   }
 </div>
 <div class="runner-help">
-  <p id="runner-controls">Salta con Espacio, Flecha Arriba o un toque en la pista. Agáchate con Flecha Abajo.</p>
+  <p id="runner-controls">Salta con Espacio, Flecha Arriba o un toque en la pista. Agáchate con Flecha Abajo o con el botón.</p>
   @if (phase() === 'playing') {
     <button class="secondary-button duck-button" type="button" [attr.aria-pressed]="touchDuck()"
       (click)="toggleDuck()">Agacharse</button>
   }
+  <adne-sound-toggle />
 </div>

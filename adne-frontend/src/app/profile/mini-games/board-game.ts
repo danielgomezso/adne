@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { GameAudio } from './game-audio';
 
 type Player = 'X' | 'O';
 type Grid = (Player | null)[][];
@@ -12,6 +13,10 @@ const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
 })
 export class BoardGame {
   readonly kind = input.required<'tic-tac-toe' | 'connect-four'>();
+  private readonly audio = inject(GameAudio);
+  private fallTimer?: ReturnType<typeof setTimeout>;
+  protected readonly fallDuration = 300;
+  protected readonly falling = signal<{ row: number; column: number; player: Player } | null>(null);
   protected readonly ticTacToe = computed(() => this.kind() === 'tic-tac-toe');
   private readonly startingGrid = computed<Grid>(() => Array.from(
     { length: this.ticTacToe() ? 3 : 6 }, () => Array<Player | null>(this.ticTacToe() ? 3 : 7).fill(null),
@@ -28,9 +33,14 @@ export class BoardGame {
     return outcome ? `Ganó ${outcome}.` : `Turno de ${this.turn()}.`;
   });
 
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.fallTimer));
+  }
+
   protected play(rowNumber: number, column: number): void {
     const previous = this.board();
     if (this.outcome() || rowNumber < 0 || previous[rowNumber][column]) return;
+    this.audio.unlock();
     const player = this.turn();
     const next = previous.map(row => [...row]);
     next[rowNumber][column] = player;
@@ -43,19 +53,27 @@ export class BoardGame {
       const outcome = won ? player : 'draw';
       this.outcome.set(outcome);
       this.wins.update(score => ({ ...score, [outcome]: score[outcome] + 1 }));
+      this.audio.play(won ? 'win' : 'draw');
     } else {
       this.turn.set(player === 'X' ? 'O' : 'X');
     }
   }
 
   protected drop(column: number): void {
-    const cells = this.columns()[column];
-    for (let row = cells.length - 1; row >= 0; row--) {
-      if (cells[row] === null) {
-        this.play(row, column);
-        return;
-      }
-    }
+    if (this.outcome() || this.falling()) return;
+    const row = this.columns()[column].lastIndexOf(null);
+    if (row < 0) return;
+    this.audio.unlock();
+    this.falling.set({ row, column, player: this.turn() });
+    this.fallTimer = setTimeout(() => this.land(), this.fallDuration + 50);
+  }
+
+  protected land(): void {
+    const move = this.falling();
+    if (!move) return;
+    clearTimeout(this.fallTimer);
+    this.play(move.row, move.column);
+    this.falling.set(null);
   }
 
   protected describeColumn(column: (Player | null)[], index: number): string {
@@ -63,6 +81,7 @@ export class BoardGame {
   }
 
   protected restart(): void {
+    if (this.falling()) return;
     this.moves.set(null);
     this.turn.set('X');
     this.outcome.set(null);

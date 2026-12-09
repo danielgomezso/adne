@@ -22,18 +22,27 @@
   </div>
 } @else {
   <p>Elige una columna para soltar tu ficha. Jueguen por turnos en este dispositivo.</p>
-  <div class="connect-four" role="group" aria-label="Tablero de 4 en Raya">
+  <div class="connect-four" role="group" aria-label="Tablero de 4 en Raya"
+    [style.--drop-duration]="fallDuration + 'ms'">
     @for (column of columns(); track $index; let columnIndex = $index) {
-      <button class="column" type="button" [attr.aria-disabled]="!!outcome() || !!column[0]"
+      <button class="column" type="button" [attr.aria-disabled]="!!outcome() || !!column[0] || !!falling()"
         [attr.aria-label]="describeColumn(column, columnIndex)"
         (click)="drop(columnIndex)">
         <span class="column-number" aria-hidden="true">{{ columnIndex + 1 }}</span>
-        @for (mark of column; track $index) {
-          <span class="disc" [class.disc-x]="mark === 'X'" [class.disc-o]="mark === 'O'" aria-hidden="true">{{ mark }}</span>
+        @for (mark of column; track $index; let rowIndex = $index) {
+          <span class="disc" [class.disc-x]="mark === 'X'" [class.disc-o]="mark === 'O'" aria-hidden="true">
+            {{ mark }}
+            @if (falling(); as piece) {
+              @if (piece.column === columnIndex && piece.row === rowIndex) {
+                <span class="disc falling-disc" [class.disc-x]="piece.player === 'X'" [class.disc-o]="piece.player === 'O'"
+                  [style.--drop-rows]="rowIndex + 1" (animationend)="land()">{{ piece.player }}</span>
+              }
+            }
+          </span>
         }
       </button>
     }
   </div>
 }
 
-<button class="secondary-button restart" type="button" (click)="restart()">Reiniciar partida</button>
+<button class="secondary-button restart" type="button" [disabled]="!!falling()" (click)="restart()">Reiniciar partida</button>

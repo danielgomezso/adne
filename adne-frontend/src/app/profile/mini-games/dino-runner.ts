@@ -2,11 +2,12 @@ import {
   ChangeDetectionStrategy, Component, ElementRef, NgZone, afterNextRender, computed, inject, input, signal, viewChild,
   type OnDestroy,
 } from '@angular/core';
+import { GameAudio } from './game-audio';
+import { SoundToggle } from './sound-toggle';
 
 interface Rectangle { x: number; y: number; width: number; height: number; }
 interface Obstacle extends Rectangle { airborne: boolean; }
 
-const width = 720;
 const height = 250;
 const floor = 214;
 const playerX = 70;
@@ -14,6 +15,7 @@ const jumpKeys = [' ', 'ArrowUp'];
 
 @Component({
   selector: 'adne-dino-runner',
+  imports: [SoundToggle],
   templateUrl: './dino-runner.html',
   styleUrl: './dino-runner.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,7 +25,10 @@ export class DinoRunner implements OnDestroy {
   readonly studentId = input.required<string>();
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly zone = inject(NgZone);
+  private readonly audio = inject(GameAudio);
   private context: CanvasRenderingContext2D | null = null;
+  private resizeObserver?: ResizeObserver;
+  private trackWidth = 720;
   private frame?: number;
   private previousTime?: number;
   private elapsed = 0;
@@ -38,6 +43,7 @@ export class DinoRunner implements OnDestroy {
   protected readonly phase = signal<'idle' | 'playing' | 'ended'>('idle');
   protected readonly score = signal(0);
   protected readonly best = signal(0);
+  protected readonly newRecord = signal(false);
   protected readonly touchDuck = signal(false);
   protected readonly scoreText = computed(() => String(this.score()).padStart(5, '0'));
   protected readonly bestText = computed(() => String(this.best()).padStart(5, '0'));
@@ -56,11 +62,11 @@ export class DinoRunner implements OnDestroy {
       this.context = typeof CanvasRenderingContext2D === 'undefined' ? null : canvas.getContext('2d');
       this.unavailable.set(!this.context);
       if (this.context) {
-        const scale = Math.min(window.devicePixelRatio || 1, 3);
-        canvas.width = width * scale;
-        canvas.height = height * scale;
-        this.context.setTransform(scale, 0, 0, scale, 0, 0);
-        this.draw(this.context);
+        this.resizeTrack();
+        this.zone.runOutsideAngular(() => {
+          this.resizeObserver = new ResizeObserver(() => this.resizeTrack());
+          this.resizeObserver.observe(canvas);
+        });
       }
       this.best.set(this.readBest());
     });
@@ -68,10 +74,12 @@ export class DinoRunner implements OnDestroy {
 
   ngOnDestroy(): void {
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
+    this.resizeObserver?.disconnect();
   }
 
   protected start(): void {
     if (!this.context || this.phase() === 'playing') return;
+    this.audio.unlock();
     this.elapsed = 0;
     this.distance = 0;
     this.lift = 0;
@@ -87,10 +95,19 @@ export class DinoRunner implements OnDestroy {
     this.zone.runOutsideAngular(() => { this.frame = requestAnimationFrame(this.tick); });
   }
 
-  protected jump(): void {
+  protected tapTrack(event: PointerEvent): void {
+    if (this.phase() !== 'playing' || event.button !== 0) return;
+    event.preventDefault();
+    this.canvas().nativeElement.focus({ preventScroll: true });
+    this.jump();
+  }
+
+  private jump(): void {
     if (this.phase() !== 'playing' || this.lift > 0 || this.velocity > 0 || this.duckKey) return;
     this.touchDuck.set(false);
     this.velocity = 590;
+    this.audio.unlock();
+    this.audio.play('jump');
   }
 
   protected handleKey(event: KeyboardEvent): void {
@@ -119,6 +136,20 @@ export class DinoRunner implements OnDestroy {
     this.canvas().nativeElement.focus({ preventScroll: true });
   }
 
+  private resizeTrack(): void {
+    const canvas = this.canvas().nativeElement;
+    const context = this.context;
+    const bounds = canvas.getBoundingClientRect();
+    if (!context || !bounds.width || !bounds.height) return;
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(bounds.width * pixelRatio);
+    canvas.height = Math.round(bounds.height * pixelRatio);
+    const scale = canvas.height / height;
+    this.trackWidth = canvas.width / scale;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    this.draw(context);
+  }
+
   private readonly tick = (time: number): void => {
     const context = this.context;
     if (!context || this.phase() !== 'playing') return;
@@ -128,7 +159,10 @@ export class DinoRunner implements OnDestroy {
     const speed = Math.min(310 + this.elapsed * 10, 650);
     this.distance += speed * delta;
     const score = Math.floor(this.distance / 15);
-    if (score !== this.score()) this.score.set(score);
+    if (score !== this.score()) {
+      if (Math.floor(score / 100) > Math.floor(this.score() / 100)) this.audio.play('milestone');
+      this.score.set(score);
+    }
 
     if (delta > 0 && (this.lift > 0 || this.velocity > 0)) {
       this.lift = Math.max(0, this.lift + this.velocity * delta);
@@ -159,7 +193,7 @@ export class DinoRunner implements OnDestroy {
     const airborne = this.elapsed > 12 && Math.random() < .32;
     const obstacleHeight = airborne ? 17 : 24 + Math.floor(Math.random() * 22);
     this.obstacles.push({
-      x: width + 8, y: floor - obstacleHeight - (airborne ? 33 : 0),
+      x: this.trackWidth + 8, y: floor - obstacleHeight - (airborne ? 33 : 0),
       width: airborne ? 42 : 19 + Math.floor(Math.random() * 10), height: obstacleHeight, airborne,
     });
   }
@@ -167,11 +201,11 @@ export class DinoRunner implements OnDestroy {
   private draw(context: CanvasRenderingContext2D): void {
     const { deep, mid, accent, surface } = this.palette;
     context.fillStyle = surface;
-    context.fillRect(0, 0, width, height);
+    context.fillRect(0, 0, this.trackWidth, height);
     context.fillStyle = deep;
-    context.fillRect(0, floor, width, 2);
+    context.fillRect(0, floor, this.trackWidth, 2);
     context.fillStyle = mid;
-    for (let x = -(this.distance % 92); x < width; x += 92) context.fillRect(x, floor + 11, 14, 2);
+    for (let x = -(this.distance % 92); x < this.trackWidth; x += 92) context.fillRect(x, floor + 11, 14, 2);
     for (const item of this.obstacles) this.drawObstacle(context, item);
 
     const { x, y, width: bodyWidth, height: bodyHeight } = this.playerBounds();
@@ -210,7 +244,11 @@ export class DinoRunner implements OnDestroy {
   }
 
   private finish(): void {
-    const best = Math.max(this.score(), this.best(), this.readBest());
+    const previousBest = Math.max(this.best(), this.readBest());
+    const best = Math.max(this.score(), previousBest);
+    this.newRecord.set(best > previousBest);
+    this.audio.play('crash');
+    this.audio.play(this.newRecord() ? 'win' : 'loss', 0.27);
     this.best.set(best);
     try {
       localStorage.setItem(this.storageKey(), String(best));

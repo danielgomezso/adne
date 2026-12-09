@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { DinoRunner } from './dino-runner';
 import { BoardGame } from './board-game';
+import { SoundToggle } from './sound-toggle';
 
 const games = [
   { id: 'runner', name: 'Dino Runner' },
@@ -10,7 +11,7 @@ const games = [
 
 @Component({
   selector: 'adne-mini-games',
-  imports: [DinoRunner, BoardGame],
+  imports: [DinoRunner, BoardGame, SoundToggle],
   templateUrl: './mini-games.html',
   styleUrl: './mini-games.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

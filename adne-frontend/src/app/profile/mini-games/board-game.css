@@ -32,6 +32,7 @@
   padding: var(--space-2);
   background: var(--color-teal-deep);
   border-radius: var(--radius-card);
+  overflow: hidden;
 }
 .column {
   display: grid;
@@ -46,6 +47,7 @@
 .column:focus-visible { outline-color: var(--color-focus-on-dark); outline-offset: 0; }
 .column-number { font-size: var(--font-size-sm); }
 .disc {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -57,4 +59,18 @@
 }
 .disc-x { background: var(--color-cyan-bright); }
 .disc-o { background: var(--color-teal-mid); }
+.falling-disc {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  animation: drop-disc var(--drop-duration) cubic-bezier(.5, 0, .85, .55) both;
+}
+@keyframes drop-disc {
+  from { transform: translateY(calc(var(--drop-rows) * (-100% - var(--space-1)))); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .falling-disc { animation-duration: 1ms; }
+}
 .column[aria-disabled="true"], .square[aria-disabled="true"] { cursor: default; }

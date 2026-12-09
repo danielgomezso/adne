@@ -1,5 +1,11 @@
 <section class="games-card" aria-labelledby="mini-games-title">
-  <h2 id="mini-games-title">Pausa Activa — Mini-juegos</h2>
+  <header class="games-heading">
+    <div>
+      <h2 id="mini-games-title">Pausa Activa — Mini-juegos</h2>
+      <p>¿Estresado por las evaluaciones? Tómate un respiro</p>
+    </div>
+    <adne-sound-toggle />
+  </header>
   <div class="game-tabs" role="tablist" aria-label="Mini-juegos">
     @for (game of games; track game.id) {
       <button type="button" role="tab" [id]="'game-tab-' + game.id" [attr.aria-controls]="'game-panel-' + game.id"
