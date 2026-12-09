@@ -35,6 +35,8 @@ class DemoSessions {
         String owner = template.id();
         Map<String, String> owners = Map.of(owner, session.id());
         copySchedule(owner, session.id());
+        copy("important_documents", "student_id, title, document_type, content",
+                "student_id = ?", owner, Map.of("student_id", owners), 0);
         Date start = jdbc.queryForObject("select min(start_date) from academic_terms where student_id = ? and archived = false",
                 Date.class, owner);
         long days = start == null ? 0 : ChronoUnit.DAYS.between(start.toLocalDate().plusWeeks(6), LocalDate.now(clock));

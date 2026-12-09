@@ -107,3 +107,18 @@ CREATE INDEX ix_courses_degree ON courses (degree_id, student_id);
 CREATE INDEX ix_courses_term ON courses (term_id, student_id);
 CREATE INDEX ix_categories_course ON assessment_categories (course_id);
 CREATE INDEX ix_evaluations_category_date ON evaluations (category_id, due_date);
+
+CREATE TABLE important_documents (
+    id VARCHAR(36) PRIMARY KEY,
+    student_id VARCHAR(36) NOT NULL REFERENCES students (id) ON DELETE CASCADE,
+    title VARCHAR(160) NOT NULL,
+    document_type VARCHAR(24) NOT NULL,
+    content VARCHAR(10000) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_important_documents_type CHECK (document_type IN ('WEB_LINK', 'NOTE', 'STUDY_PLAN', 'PROCEDURE', 'OTHER'))
+);
+
+CREATE INDEX ix_important_documents_owner_updated ON important_documents (student_id, updated_at DESC, id);
+
+ALTER TABLE important_documents ENABLE ROW LEVEL SECURITY;

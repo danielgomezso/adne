@@ -91,6 +91,7 @@ class AccountService {
         Student student = access.lockForWrite(subject);
         jdbc.update("delete from academic_terms where student_id = ?", subject);
         jdbc.update("delete from degrees where student_id = ?", subject);
+        jdbc.update("delete from important_documents where student_id = ?", subject);
         student.resetPreferences();
     }
 }

@@ -51,3 +51,13 @@ VALUES
     ('50000000-0000-4000-8000-000000000010', '40000000-0000-4000-8000-000000000006', 'Biblioteca de clases', CAST(CURRENT_DATE - INTERVAL '168' DAY AS DATE), 40, 36),
     ('50000000-0000-4000-8000-000000000011', '40000000-0000-4000-8000-000000000006', 'Prototipo de matrícula', CAST(CURRENT_DATE - INTERVAL '124' DAY AS DATE), 50, 45),
     ('50000000-0000-4000-8000-000000000012', '40000000-0000-4000-8000-000000000007', 'Examen de diseño de objetos', CAST(CURRENT_DATE - INTERVAL '85' DAY AS DATE), 100, 82);
+
+INSERT INTO important_documents (id, student_id, title, document_type, content)
+SELECT doc.id, students.id, doc.title, doc.document_type, doc.content
+FROM students CROSS JOIN (VALUES
+    ('905cba2b-7708-48a0-b120-433dc61e3029', 'Matrícula UCR', 'WEB_LINK', 'https://ematricula.ucr.ac.cr/'),
+    ('905cba2b-7708-48a0-b120-433dc61e3030', 'Lista para preparar la matrícula', 'NOTE',
+     'Revisa los requisitos del plan de estudios, confirma los cupos y guarda un horario alternativo.')
+) AS doc(id, title, document_type, content)
+WHERE students.id = '00000000-0000-4000-8000-000000000001' AND students.is_demo = TRUE
+  AND NOT EXISTS (SELECT 1 FROM important_documents WHERE important_documents.id = doc.id);
