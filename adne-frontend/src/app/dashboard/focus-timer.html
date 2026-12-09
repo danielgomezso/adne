@@ -14,15 +14,16 @@
   <div class="focus-controls">
     <h2 id="focus-title">{{ 'Cronómetro de concentración' | translate }}</h2>
     <p class="round" aria-live="polite">{{ 'Ronda {current} de {total}' | translate: { current: round(), total: config().rounds } }}</p>
-    <label class="form-field">{{ 'Modo de tiempo' | translate }}
-      <select #modeSelect (change)="selectMode(modeSelect.selectedIndex)">
-        @for (preset of presets; track preset.name) {
-          <option>{{ '{name} · {focus}/{rest} min' | translate: { name: (preset.name | translate), focus: preset.focus, rest: preset.rest } }}</option>
+    <div class="form-field">
+      <label for="focus-mode">{{ 'Modo de tiempo' | translate }}</label>
+      <select id="focus-mode" #modeSelect (change)="selectMode(modeSelect.value)">
+        @for (preset of presets; track preset.id) {
+          <option [value]="preset.id" [selected]="mode() === preset.id">{{ '{name} · {focus}/{rest} min' | translate: { name: (preset.name | translate), focus: preset.focus, rest: preset.rest } }}</option>
         }
-        <option>{{ 'Personalizado' | translate }}</option>
+        <option value="custom" [selected]="mode() === 'custom'">{{ 'Personalizado' | translate }}</option>
       </select>
-    </label>
-    @if (mode() === presets.length) {
+    </div>
+    @if (mode() === 'custom') {
       <div class="custom-fields">
         <label class="form-field">{{ 'Minutos de concentración' | translate }}
           <input type="number" min="1" max="180" step="1" #focus [value]="custom().focus" (change)="setCustom('focus', focus)">

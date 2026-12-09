@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signa
 import { TranslatePipe } from '../core/translate';
 import { GameAudio } from '../profile/mini-games/game-audio';
 
+const classicPomodoro = { id: 'pomodoro', name: 'Pomodoro clásico', focus: 25, rest: 5, rounds: 4 } as const;
 const presets = [
-  { name: 'Pomodoro clásico', focus: 25, rest: 5, rounds: 4 },
-  { name: 'Bloque universitario', focus: 50, rest: 10, rounds: 4 },
-  { name: 'Sesión profunda', focus: 90, rest: 15, rounds: 4 },
+  classicPomodoro,
+  { id: 'university', name: 'Bloque universitario', focus: 50, rest: 10, rounds: 4 },
+  { id: 'deep-focus', name: 'Sesión profunda', focus: 90, rest: 15, rounds: 4 },
 ] as const;
 const minute = 60_000;
+type Mode = typeof presets[number]['id'] | 'custom';
 type Phase = 'focus' | 'break' | 'finished';
 
 @Component({
@@ -20,13 +22,20 @@ type Phase = 'focus' | 'break' | 'finished';
 export class FocusTimer {
   private readonly audio = inject(GameAudio);
   private deadline = 0;
-  private duration = presets[0].focus * minute;
+  private duration = classicPomodoro.focus * minute;
   private interruptedFocus: { remaining: number; duration: number } | null = null;
 
   protected readonly presets = presets;
-  protected readonly mode = signal(0);
-  protected readonly custom = signal({ focus: 25, rest: 5, rounds: 4 });
-  protected readonly config = computed(() => presets[this.mode()] ?? this.custom());
+  protected readonly mode = signal<Mode>(classicPomodoro.id);
+  protected readonly custom = signal<{ focus: number; rest: number; rounds: number }>({
+    focus: classicPomodoro.focus,
+    rest: classicPomodoro.rest,
+    rounds: classicPomodoro.rounds,
+  });
+  protected readonly config = computed(() => {
+    const mode = this.mode();
+    return mode === 'custom' ? this.custom() : presets.find(preset => preset.id === mode) ?? classicPomodoro;
+  });
   protected readonly round = signal(1);
   protected readonly phase = signal<Phase>('focus');
   protected readonly running = signal(false);
@@ -42,8 +51,10 @@ export class FocusTimer {
     inject(DestroyRef).onDestroy(() => clearInterval(interval));
   }
 
-  protected selectMode(index: number): void {
-    this.mode.set(index);
+  protected selectMode(value: string): void {
+    const mode = value === 'custom' ? value : presets.find(preset => preset.id === value)?.id;
+    if (!mode || mode === this.mode()) return;
+    this.mode.set(mode);
     this.reset();
   }
 
