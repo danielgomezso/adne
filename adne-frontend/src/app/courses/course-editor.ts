@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../core/translate';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -28,7 +29,7 @@ function categoryForm(group?: GradingGroup) {
 
 @Component({
   selector: 'adne-course-editor',
-  imports: [ReactiveFormsModule],
+  imports: [TranslatePipe, ReactiveFormsModule],
   templateUrl: './course-editor.html',
   styleUrl: './course-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

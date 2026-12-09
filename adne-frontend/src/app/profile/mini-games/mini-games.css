@@ -1,7 +1,7 @@
 :host { display: block; margin-top: var(--space-6); }
 .games-card {
   padding: clamp(1rem, 3vw, 1.5rem);
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -18,7 +18,7 @@ h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
 .game-tabs button {
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-teal-deep);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--radius-button);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-sm);

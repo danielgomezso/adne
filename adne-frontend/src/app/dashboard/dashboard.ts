@@ -1,3 +1,6 @@
+import { AppPreferences } from '../core/preferences';
+import { TranslatePipe } from '../core/translate';
+import { FocusTimer } from './focus-timer';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -21,7 +24,7 @@ type DetailState =
 
 @Component({
   selector: 'adne-dashboard',
-  imports: [AcademicCalendar, AcademicHeader, CalendarTaskEditor, EvaluationEditor, ReactiveFormsModule],
+  imports: [TranslatePipe, FocusTimer, AcademicCalendar, AcademicHeader, CalendarTaskEditor, EvaluationEditor, ReactiveFormsModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,7 +45,8 @@ export class DashboardPage {
   private readonly detailAttempts = toObservable(this.detailAttempt);
   private readonly now = toSignal(timer(0, 30_000).pipe(map(() => new Date())), { initialValue: new Date() });
 
-  protected readonly formatDate = formatDate;
+  private readonly preferences = inject(AppPreferences);
+  protected readonly formatDate = (key: string) => formatDate(key, this.preferences.locale());
   protected readonly today = computed(() => localDateKey(this.now()));
   protected readonly quote = computed(() => dailyQuote(this.today()));
   protected readonly firstName = computed(() => this.auth.profile()?.fullName.trim().split(/\s+/)[0]);

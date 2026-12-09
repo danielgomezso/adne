@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/translate';
 import {
   ChangeDetectionStrategy, Component, ElementRef, NgZone, afterNextRender, computed, inject, input, signal, viewChild,
   type OnDestroy,
@@ -13,6 +14,7 @@ const playerX = 70;
 const jumpKeys = [' ', 'ArrowUp'];
 
 @Component({
+  imports: [TranslatePipe],
   selector: 'adne-dino-runner',
   templateUrl: './dino-runner.html',
   styleUrl: './dino-runner.css',

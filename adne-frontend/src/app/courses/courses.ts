@@ -1,3 +1,5 @@
+import { AppPreferences } from '../core/preferences';
+import { TranslatePipe, Translator } from '../core/translate';
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { CourseProgressChart } from './course-progress-chart';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -22,12 +24,13 @@ type DetailState =
 
 @Component({
   selector: 'adne-courses',
-  imports: [AcademicHeader, CourseEditor, CourseProgressChart, EvaluationEditor, ReactiveFormsModule, RouterLink],
+  imports: [TranslatePipe, AcademicHeader, CourseEditor, CourseProgressChart, EvaluationEditor, ReactiveFormsModule, RouterLink],
   templateUrl: './courses.html',
   styleUrl: './courses.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CoursesPage {
+  private readonly translator = inject(Translator);
   private readonly academics = inject(AcademicService);
   private readonly service = inject(CoursesService);
   private readonly degreeService = inject(DegreesService);
@@ -46,9 +49,11 @@ export class CoursesPage {
   private readonly terms = signal<Term[]>([]);
 
   protected readonly degrees = signal<Degree[]>([]);
-  protected readonly formatDate = formatDate;
-  protected readonly formatNumber = formatNumber;
-  protected readonly formatResult = formatResult;
+  private readonly preferences = inject(AppPreferences);
+  protected readonly formatDate = (key: string) => formatDate(key, this.preferences.locale());
+  protected readonly formatNumber = (value: number) => formatNumber(value, this.preferences.locale());
+  protected readonly formatResult = (evaluation: Parameters<typeof formatResult>[0], scale: ScoreScale) =>
+    formatResult(evaluation, scale, this.preferences.locale(), this.translator.text('Pendiente de calificar'));
   protected readonly evaluationWeight = evaluationWeight;
   protected readonly scales = scoreScales;
   protected readonly scaleControl = new FormControl<ScoreScale>('percentage', { nonNullable: true });
@@ -56,6 +61,7 @@ export class CoursesPage {
   protected readonly loading = signal(false);
   protected readonly loadError = signal('');
   protected readonly notice = signal('');
+  protected readonly noticeParameters = signal<Record<string, string>>({});
   protected readonly pendingDeletion = signal<Course | null>(null);
   protected readonly deleting = signal(false);
   protected readonly deleteError = signal('');
@@ -173,7 +179,8 @@ export class CoursesPage {
       next: () => {
         dialog.close();
         this.courses.update(courses => courses.filter(item => item.id !== course.id));
-        this.notice.set(`Se eliminó el curso ${course.name}.`);
+        this.noticeParameters.set({ name: course.name });
+        this.notice.set('Se eliminó el curso {name}.');
         this.pageHeading().nativeElement.focus();
         void this.router.navigate(['/courses'], { replaceUrl: true });
       },

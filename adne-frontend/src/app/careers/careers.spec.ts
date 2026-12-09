@@ -51,7 +51,7 @@ function setup(degrees: Degree[], courses: Course[] = []) {
     field.dispatchEvent(new Event('input', { bubbles: true }));
   };
   const submit = () => {
-    root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    root.querySelector('.career-dialog form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     refresh();
   };
   return { http, root, refresh, click, fill, submit };

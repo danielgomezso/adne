@@ -1,9 +1,10 @@
+import { TranslatePipe } from '../core/translate';
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'adne-password-input',
-  imports: [ReactiveFormsModule],
+  imports: [TranslatePipe, ReactiveFormsModule],
   template: `
     <div class="input-wrap password-wrap">
       <svg class="leading-icon" aria-hidden="true" viewBox="0 0 24 24">
@@ -13,7 +14,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
         [autocomplete]="autocomplete()" [placeholder]="placeholder()" [formControl]="control()"
         [attr.aria-invalid]="invalid()" [attr.aria-describedby]="description()" required />
       <button type="button" class="password-toggle" (click)="revealed.set(!revealed())"
-        [attr.aria-label]="revealed() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        [attr.aria-label]="((revealed() ? 'Ocultar contraseña' : 'Mostrar contraseña') | translate)"
         [attr.aria-controls]="inputId()">
         <svg aria-hidden="true" viewBox="0 0 24 24">
           @if (revealed()) {

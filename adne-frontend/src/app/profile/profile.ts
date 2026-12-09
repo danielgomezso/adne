@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../core/translate';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +11,7 @@ import { MiniGames } from './mini-games/mini-games';
 
 @Component({
   selector: 'app-profile',
-  imports: [AcademicHeader, MiniGames, ReactiveFormsModule],
+  imports: [TranslatePipe, AcademicHeader, MiniGames, ReactiveFormsModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +37,6 @@ export class ProfilePage {
     fullName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(160)]],
     studentNumber: ['', [Validators.required, Validators.pattern(/^[a-z\d][a-z\d._-]{0,39}$/i)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    nationalId: ['', Validators.maxLength(40)],
     defaultPassingGrade: [70, [
       Validators.required, Validators.min(0), Validators.max(100), Validators.pattern(/^\d{1,3}(\.\d{1,2})?$/),
     ]],
@@ -77,7 +77,7 @@ export class ProfilePage {
     });
   }
 
-  protected invalid(field: keyof ProfileInput): boolean {
+  protected invalid(field: keyof Omit<ProfileInput, 'nationalId'>): boolean {
     const control = this.form.controls[field];
     return control.invalid && control.touched;
   }
@@ -96,7 +96,7 @@ export class ProfilePage {
       fullName: data.fullName.trim(),
       studentNumber: data.studentNumber.trim(),
       email: data.email.trim(),
-      nationalId: data.nationalId.trim() || null,
+      nationalId: this.profile()?.nationalId ?? null,
       defaultPassingGrade: data.defaultPassingGrade,
     };
     this.stopRefresh();
@@ -160,7 +160,6 @@ export class ProfilePage {
       fullName: profile.fullName,
       studentNumber: profile.studentNumber,
       email: profile.email,
-      nationalId: profile.nationalId ?? '',
       defaultPassingGrade: profile.defaultPassingGrade,
     }, { emitEvent: false });
   }

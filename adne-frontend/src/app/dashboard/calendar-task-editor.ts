@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../core/translate';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -7,7 +8,7 @@ import { apiErrorMessage } from '../core/api-error';
 
 @Component({
   selector: 'adne-calendar-task-editor',
-  imports: [ReactiveFormsModule],
+  imports: [TranslatePipe, ReactiveFormsModule],
   templateUrl: './calendar-task-editor.html',
   styleUrl: '../courses/course-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

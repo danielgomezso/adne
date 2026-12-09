@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 
 const preferenceKey = 'adne.games.muted';
 const effects = {
+  focusComplete: { wave: 'sine', notes: [[523, 0.12], [659, 0.18]] },
   jump: { wave: 'square', notes: [[330, 0.035], [495, 0.065]] },
   milestone: { wave: 'triangle', notes: [[660, 0.075], [880, 0.12]] },
   crash: { wave: 'sawtooth', notes: [[130, 0.085], [72, 0.13]] },

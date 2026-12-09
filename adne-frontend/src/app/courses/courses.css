@@ -71,7 +71,7 @@ h4, strong { font-weight: var(--font-weight-semibold); }
 .progress-section .section-heading p { font-size: var(--font-size-sm); }
 .earned { background: var(--color-teal-deep); }
 .lost { background: var(--color-teal-mid); }
-.remaining { background: var(--color-white); }
+.remaining { background: var(--color-surface); }
 .progress-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
 .progress-legend div, .progress-legend dt { display: flex; align-items: center; gap: var(--space-1); }
 .progress-legend dt { font-size: var(--font-size-sm); }
@@ -82,7 +82,7 @@ h4, strong { font-weight: var(--font-weight-semibold); }
   padding: var(--space-3);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-button);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 .metrics dt { font-size: var(--font-size-sm); }
 .metrics dd { margin-top: var(--space-1); font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
@@ -96,7 +96,7 @@ h4, strong { font-weight: var(--font-weight-semibold); }
   padding: var(--space-2);
   border: 1px solid var(--color-control-border);
   border-radius: var(--radius-input);
-  background: var(--color-white);
+  background: var(--color-surface);
   font: inherit;
 }
 .category { padding: var(--space-4); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card); }

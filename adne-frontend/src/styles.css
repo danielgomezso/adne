@@ -11,8 +11,20 @@
 }
 * { box-sizing: border-box; }
 html { color-scheme: light; background: var(--color-background); }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-background: color-mix(in srgb, var(--color-teal-deep) 25%, var(--color-black));
+  --color-surface: color-mix(in srgb, var(--color-teal-deep) 45%, var(--color-black));
+  --color-surface-muted: color-mix(in srgb, var(--color-teal-deep) 72%, var(--color-black));
+  --color-border-subtle: color-mix(in srgb, var(--color-teal-mid) 30%, var(--color-surface));
+  --color-text: var(--color-white);
+  --color-heading: var(--color-white);
+  --color-link: var(--color-cyan-bright);
+  --color-control-border: var(--color-teal-mid);
+  --color-focus: var(--color-cyan-bright);
+}
 body { margin: 0; min-width: 280px; font-family: var(--font-family-base); color: var(--color-text); background: var(--color-background); line-height: 1.5; }
-button, input { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .68; }
@@ -25,16 +37,16 @@ table, .grade, input[type=number] { font-variant-numeric: var(--font-numeric); }
 .form-stack { display: grid; gap: 20px; }
 .form-field { min-width: 0; display: grid; align-content: start; gap: 7px; }
 .form-field label { font-size: .88rem; line-height: 1.45; font-weight: 500; }
-.form-field input { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--color-control-border) 55%, var(--color-white)); border-radius: var(--radius-input); color: var(--color-text); background: var(--color-white); font-size: .94rem; }
-.form-field input::placeholder { color: color-mix(in srgb, var(--color-text) 69%, var(--color-white)); opacity: 1; }
-.form-field input[aria-invalid="true"] { border: 2px solid var(--color-teal-deep); }
+.form-field :is(input, select, textarea) { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--color-control-border) 55%, var(--color-surface)); border-radius: var(--radius-input); color: var(--color-text); background: var(--color-surface); font-size: .94rem; }
+.form-field :is(input, textarea)::placeholder { color: color-mix(in srgb, var(--color-text) 69%, var(--color-surface)); opacity: 1; }
+.form-field :is(input, textarea)[aria-invalid="true"] { border: 2px solid var(--color-control-border); }
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 20px; border-radius: var(--radius-button); font-size: .94rem; font-weight: 600; transition: background-color .15s ease; }
 .primary-button { color: var(--color-on-primary); background: var(--color-primary); border: 1px solid var(--color-primary); }
 .primary-button:hover:not(:disabled) { background: var(--color-primary-hover); }
-.secondary-button { border: 1px solid var(--color-teal-deep); background: var(--color-white); color: var(--color-teal-deep); }
+.secondary-button { border: 1px solid var(--color-control-border); background: var(--color-surface); color: var(--color-text); }
 .secondary-button:hover:not(:disabled) { background: var(--color-surface-muted); }
-.text-link { color: var(--color-teal-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.text-link { color: var(--color-link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .form-error { margin: 0; padding: 10px 14px; border-inline-start: 3px solid var(--color-teal-deep); border-radius: 0 8px 8px 0; color: var(--color-text); background: var(--color-surface-muted); font-size: .875rem; }
 .connection-banner { background: var(--color-teal-deep); color: var(--color-white); padding: 9px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: .83rem; }
 .connection-banner button { color: var(--color-cyan-bright); text-decoration: underline; font-weight: 500; }

@@ -1,7 +1,9 @@
+import { TranslatePipe } from '../../core/translate';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { GameAudio } from './game-audio';
 
 @Component({
+  imports: [TranslatePipe, ],
   selector: 'adne-sound-toggle',
   template: `
     <button class="secondary-button" type="button" (click)="audio.toggle()">
@@ -13,7 +15,7 @@ import { GameAudio } from './game-audio';
           <path d="M16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10" />
         }
       </svg>
-      {{ audio.muted() ? 'Activar sonido' : 'Silenciar sonido' }}
+      {{ (audio.muted() ? 'Activar sonido' : 'Silenciar sonido') | translate }}
     </button>
   `,
   styles: `

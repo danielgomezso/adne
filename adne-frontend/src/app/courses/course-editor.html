@@ -1,38 +1,38 @@
 <dialog #dialog class="editor course-editor" aria-labelledby="course-editor-title" (cancel)="close($event)">
-  <h2 id="course-editor-title">{{ editing() ? 'Editar curso' : 'Nuevo curso' }}</h2>
+  <h2 id="course-editor-title">{{ ((editing() ? 'Editar curso' : 'Nuevo curso') | translate) }}</h2>
   <p class="editor-context">{{ term()?.name }}</p>
 
   <form [formGroup]="form" (ngSubmit)="save()" class="form-stack" novalidate>
     <fieldset class="form-stack" [disabled]="saving()">
       <div class="field-grid">
         <div class="form-field">
-          <label for="course-name">Nombre del curso</label>
+          <label for="course-name">{{ 'Nombre del curso' | translate }}</label>
           <input id="course-name" formControlName="name" maxlength="160" required autofocus
             [attr.aria-invalid]="submitted() && form.controls.name.invalid">
-          @if (submitted() && form.controls.name.invalid) { <p class="field-note">Ingresa el nombre del curso.</p> }
+          @if (submitted() && form.controls.name.invalid) { <p class="field-note">{{ 'Ingresa el nombre del curso.' | translate }}</p> }
         </div>
         <div class="form-field">
-          <label for="course-code">Código <span class="field-note">(opcional)</span></label>
+          <label for="course-code">{{ 'Código' | translate }} <span class="field-note">{{ '(opcional)' | translate }}</span></label>
           <input id="course-code" formControlName="code" maxlength="40">
         </div>
         <div class="form-field">
-          <label for="course-degree">Carrera</label>
+          <label for="course-degree">{{ 'Carrera' | translate }}</label>
           <select id="course-degree" formControlName="degreeId" required [attr.aria-invalid]="submitted() && form.controls.degreeId.invalid">
-            <option value="">Selecciona una carrera</option>
+            <option value="">{{ 'Selecciona una carrera' | translate }}</option>
             @for (degree of degrees(); track degree.id) {
               <option [value]="degree.id">{{ degree.name }} · {{ degree.institution }}</option>
             }
           </select>
         </div>
         <div class="form-field">
-          <label for="course-passing">Nota mínima para aprobar</label>
+          <label for="course-passing">{{ 'Nota mínima para aprobar' | translate }}</label>
           <input id="course-passing" type="number" min="0" max="100" step="0.01" formControlName="passingGrade"
             [attr.aria-invalid]="submitted() && form.controls.passingGrade.invalid" aria-describedby="course-passing-help">
           <p id="course-passing-help" class="field-note">
             @if (submitted() && form.controls.passingGrade.invalid) {
-              Usa una nota entre 0 y 100 con hasta dos decimales.
+              {{ 'Usa una nota entre 0 y 100 con hasta dos decimales.' | translate }}
             } @else {
-              Si lo dejas vacío, se usa tu nota mínima del perfil.
+              {{ 'Si lo dejas vacío, se usa tu nota mínima del perfil.' | translate }}
             }
           </p>
         </div>
@@ -40,68 +40,68 @@
 
       <section formArrayName="categories" class="category-fields" aria-labelledby="category-fields-title">
         <div class="editor-row">
-          <h3 id="category-fields-title">Rubros y ponderaciones</h3>
-          <button class="secondary-button" type="button" (click)="addCategory()">Agregar rubro</button>
+          <h3 id="category-fields-title">{{ 'Rubros y ponderaciones' | translate }}</h3>
+          <button class="secondary-button" type="button" (click)="addCategory()">{{ 'Agregar rubro' | translate }}</button>
         </div>
         @for (row of categories.controls; track row; let index = $index) {
           <fieldset class="category-row" [formGroupName]="index">
-            <legend>Rubro {{ index + 1 }}</legend>
+            <legend>{{ 'Rubro {part0}' | translate: { part0: index + 1 } }}</legend>
             <div class="field-grid">
               <div class="form-field">
-                <label [for]="'category-name-' + index">Nombre</label>
+                <label [for]="'category-name-' + index">{{ 'Nombre' | translate }}</label>
                 <input [id]="'category-name-' + index" formControlName="name" maxlength="120" required
                   [attr.aria-invalid]="submitted() && row.controls.name.invalid">
-                @if (submitted() && row.controls.name.invalid) { <p class="field-note">Ingresa un nombre.</p> }
+                @if (submitted() && row.controls.name.invalid) { <p class="field-note">{{ 'Ingresa un nombre.' | translate }}</p> }
               </div>
               <div class="form-field">
-                <label [for]="'category-weight-' + index">Peso (%)</label>
+                <label [for]="'category-weight-' + index">{{ 'Peso (%)' | translate }}</label>
                 <input [id]="'category-weight-' + index" type="number" min="0.01" max="100" step="0.01" formControlName="weight" required
                   [attr.aria-invalid]="submitted() && row.controls.weight.invalid">
-                @if (submitted() && row.controls.weight.invalid) { <p class="field-note">Usa un peso entre 0,01 y 100 con hasta dos decimales.</p> }
+                @if (submitted() && row.controls.weight.invalid) { <p class="field-note">{{ 'Usa un peso entre 0,01 y 100 con hasta dos decimales.' | translate }}</p> }
               </div>
               <div class="form-field">
-                <label [for]="'category-mode-' + index">Cantidad de evaluaciones</label>
+                <label [for]="'category-mode-' + index">{{ 'Cantidad de evaluaciones' | translate }}</label>
                 <select [id]="'category-mode-' + index" formControlName="mode">
-                  <option value="open">Por definir</option>
-                  <option value="fixed">Cantidad fija</option>
+                  <option value="open">{{ 'Por definir' | translate }}</option>
+                  <option value="fixed">{{ 'Cantidad fija' | translate }}</option>
                 </select>
               </div>
               @if (row.controls.mode.value === 'fixed') {
                 <div class="form-field">
-                  <label [for]="'category-count-' + index">Evaluaciones previstas</label>
+                  <label [for]="'category-count-' + index">{{ 'Evaluaciones previstas' | translate }}</label>
                   <input [id]="'category-count-' + index" type="number" min="1" max="2147483647" step="1" formControlName="count" required
                     [attr.aria-invalid]="submitted() && countInvalid(index)">
                   @if (submitted() && countInvalid(index)) {
-                    <p class="field-note">Ingresa un entero positivo que cubra todas las evaluaciones registradas.</p>
+                    <p class="field-note">{{ 'Ingresa un entero positivo que cubra todas las evaluaciones registradas.' | translate }}</p>
                   }
                 </div>
               }
             </div>
             <div class="editor-row">
               @if (row.controls.registered.value) {
-                <p class="field-note">Retira las evaluaciones del rubro antes de quitarlo.</p>
+                <p class="field-note">{{ 'Retira las evaluaciones del rubro antes de quitarlo.' | translate }}</p>
               }
               <button class="text-link remove-category" type="button" [disabled]="row.controls.registered.value > 0"
-                [attr.aria-label]="'Quitar rubro ' + (index + 1)" (click)="removeCategory(index)">Quitar rubro</button>
+                [attr.aria-label]="'Quitar rubro {index}' | translate: { index: index + 1 }" (click)="removeCategory(index)">{{ 'Quitar rubro' | translate }}</button>
             </div>
           </fieldset>
         }
         <div class="weight-total" aria-live="polite">
-          <strong>{{ formatNumber(weightTotal()) }} % asignado</strong>
+          <strong>{{ '{part0} % asignado' | translate: { part0: formatNumber(weightTotal()) } }}</strong>
           @if (weightTotal() > 100) {
-            <p>La suma de los rubros supera el 100 %.</p>
+            <p>{{ 'La suma de los rubros supera el 100 %.' | translate }}</p>
           } @else if (weightTotal() < 100) {
-            <p>Falta asignar {{ formatNumber(100 - weightTotal()) }} % del curso.</p>
+            <p>{{ 'Falta asignar {part0} % del curso.' | translate: { part0: formatNumber(100 - weightTotal()) } }}</p>
           }
         </div>
       </section>
     </fieldset>
 
-    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+    @if (error()) { <p class="form-error" role="alert">{{ (error() | translate) }}</p> }
     <div class="editor-actions">
-      <button class="secondary-button" type="button" [disabled]="saving()" (click)="close()">Cancelar</button>
+      <button class="secondary-button" type="button" [disabled]="saving()" (click)="close()">{{ 'Cancelar' | translate }}</button>
       <button class="primary-button" type="submit" [disabled]="saving() || weightTotal() > 100">
-        {{ saving() ? 'Guardando…' : 'Guardar curso' }}
+        {{ ((saving() ? 'Guardando…' : 'Guardar curso') | translate) }}
       </button>
     </div>
   </form>

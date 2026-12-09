@@ -34,7 +34,7 @@
 .card, .closing-banner, .archive-dialog {
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: var(--shadow-card);
   padding: clamp(1rem, 2.6vw, 1.5rem);
   overflow-wrap: anywhere;

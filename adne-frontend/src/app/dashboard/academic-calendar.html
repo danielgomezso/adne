@@ -1,17 +1,17 @@
 <div class="month-bar">
-  <h3 id="calendar-month" aria-live="polite">{{ monthLabel() }}</h3>
+  <h3 id="calendar-month" aria-live="polite">{{ (monthLabel() | translate) }}</h3>
   <div class="month-controls">
-    <button type="button" class="secondary-button today-button" (click)="selectDay(today())">Hoy</button>
-    <button type="button" class="month-button" aria-label="Mes anterior" [disabled]="!canGoBack()" (click)="moveMonth(-1)">‹</button>
-    <button type="button" class="month-button" aria-label="Mes siguiente" [disabled]="!canGoForward()" (click)="moveMonth(1)">›</button>
+    <button type="button" class="secondary-button today-button" (click)="selectDay(today())">{{ 'Hoy' | translate }}</button>
+    <button type="button" class="month-button" [attr.aria-label]="'Mes anterior' | translate" [disabled]="!canGoBack()" (click)="moveMonth(-1)">‹</button>
+    <button type="button" class="month-button" [attr.aria-label]="'Mes siguiente' | translate" [disabled]="!canGoForward()" (click)="moveMonth(1)">›</button>
   </div>
 </div>
 
 <table aria-labelledby="calendar-month">
   <thead>
     <tr>
-      @for (weekday of weekdays; track weekday) {
-        <th scope="col" [attr.aria-label]="weekday">{{ weekday.slice(0, 3) }}</th>
+      @for (weekday of weekdays(); track weekday.name) {
+        <th scope="col" [attr.aria-label]="weekday.name">{{ weekday.short }}</th>
       }
     </tr>
   </thead>
@@ -22,14 +22,14 @@
           <td [class.in-term]="day?.inTerm">
             @if (day) {
               <button type="button" class="day"
-                [attr.aria-label]="day.label" [attr.aria-pressed]="selectedDay() === day.key"
+                [attr.aria-label]="(day.label | translate)" [attr.aria-pressed]="selectedDay() === day.key"
                 [attr.aria-current]="today() === day.key ? 'date' : null"
                 (click)="selectDay(day.key)">
                 <span class="day-number">{{ day.number }}</span>
                 <span class="day-markers" aria-hidden="true">
-                  @if (day.hasHoliday) { <span class="marker holiday-marker">F</span> }
-                  @if (day.hasEvaluations) { <span class="marker evaluation-marker">E</span> }
-                  @if (day.hasTasks) { <span class="marker task-marker">T</span> }
+                  @if (day.hasHoliday) { <span class="marker holiday-marker">{{ 'F' | translate }}</span> }
+                  @if (day.hasEvaluations) { <span class="marker evaluation-marker">{{ 'E' | translate }}</span> }
+                  @if (day.hasTasks) { <span class="marker task-marker">{{ 'T' | translate }}</span> }
                 </span>
               </button>
             }
@@ -40,12 +40,12 @@
   </tbody>
 </table>
 <div class="calendar-legend">
-  <h4 id="calendar-legend">Leyenda del calendario</h4>
+  <h4 id="calendar-legend">{{ 'Leyenda del calendario' | translate }}</h4>
   <ul class="legend" aria-labelledby="calendar-legend">
-    <li><span class="today-swatch" aria-hidden="true"></span> Hoy</li>
-    <li><span class="marker holiday-marker" aria-hidden="true">F</span> Feriado nacional de Costa Rica</li>
-    <li><span class="marker evaluation-marker" aria-hidden="true">E</span> Evaluación</li>
-    <li><span class="marker task-marker" aria-hidden="true">T</span> Tarea no evaluada</li>
+    <li><span class="today-swatch" aria-hidden="true"></span> {{ 'Hoy' | translate }}</li>
+    <li><span class="marker holiday-marker" aria-hidden="true">{{ 'F' | translate }}</span> {{ 'Feriado nacional de Costa Rica' | translate }}</li>
+    <li><span class="marker evaluation-marker" aria-hidden="true">{{ 'E' | translate }}</span> {{ 'Evaluación' | translate }}</li>
+    <li><span class="marker task-marker" aria-hidden="true">{{ 'T' | translate }}</span> {{ 'Tarea no evaluada' | translate }}</li>
   </ul>
 </div>
 
@@ -54,7 +54,7 @@
     <div aria-live="polite">
       <h3>{{ formatDay(day) }}</h3>
       @for (holiday of selectedHolidays(); track holiday) {
-        <p class="holiday-detail"><span class="marker holiday-marker" aria-hidden="true">F</span> Feriado · {{ holiday }}</p>
+        <p class="holiday-detail"><span class="marker holiday-marker" aria-hidden="true">{{ 'F' | translate }}</span> {{ 'Feriado · {part0}' | translate: { part0: (holiday | translate) } }}</p>
       }
       @if (selectedEntries().length) {
         <ul class="entry-list">
@@ -69,28 +69,28 @@
               } @else {
                 <div>
                   <strong>{{ entry.title }}</strong>
-                  <p>Tarea no evaluada</p>
+                  <p>{{ 'Tarea no evaluada' | translate }}</p>
                 </div>
               }
             </li>
           }
         </ul>
       } @else {
-        <p>No hay evaluaciones ni tareas programadas para este día.</p>
+        <p>{{ 'No hay evaluaciones ni tareas programadas para este día.' | translate }}</p>
       }
     </div>
     @if (canAdd()) {
       <div class="day-actions">
         @if (hasCourses()) {
-          <button class="primary-button" type="button" (click)="addEvaluation.emit(day)">Agregar evaluación</button>
+          <button class="primary-button" type="button" (click)="addEvaluation.emit(day)">{{ 'Agregar evaluación' | translate }}</button>
         }
         <button [class]="hasCourses() ? 'secondary-button' : 'primary-button'" type="button" (click)="addTask.emit(day)">
-          Agregar tarea no evaluada
+          {{ 'Agregar tarea no evaluada' | translate }}
         </button>
       </div>
-      @if (!hasCourses()) { <p class="action-note">Registra un curso en Cursos para agregar evaluaciones.</p> }
+      @if (!hasCourses()) { <p class="action-note">{{ 'Registra un curso en Cursos para agregar evaluaciones.' | translate }}</p> }
     }
   } @else {
-    <p>Selecciona un día para consultar sus evaluaciones y tareas.</p>
+    <p>{{ 'Selecciona un día para consultar sus evaluaciones y tareas.' | translate }}</p>
   }
 </div>

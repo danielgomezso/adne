@@ -55,7 +55,7 @@ describe('Student profile', () => {
     fixture.detectChanges();
     expect(loadProfile).toHaveBeenCalledTimes(2);
     expect(name.value).toBe(updated.fullName);
-    root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    root.querySelector('form.editor-card')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     expect(updateProfile).toHaveBeenCalledWith({
       fullName: updated.fullName, email: student.email, studentNumber: student.studentNumber,
       nationalId: student.nationalId, defaultPassingGrade: 85,
@@ -74,7 +74,7 @@ describe('Student profile', () => {
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     const trigger = root.querySelector<HTMLButtonElement>('.danger-card button')!;
-    const dialog = root.querySelector('dialog')!;
+    const dialog = root.querySelector<HTMLDialogElement>('.reset-dialog')!;
     dialog.showModal = () => { dialog.open = true; };
     dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
     const restoreFocus = vi.spyOn(trigger, 'focus');
@@ -94,7 +94,8 @@ describe('Student profile', () => {
     response.complete();
     fixture.detectChanges();
     expect(dialog.open).toBe(false);
-    expect(root.querySelector<HTMLInputElement>('#profile-id')?.value).toBe('');
+    expect(root.querySelector('#profile-id')).toBeNull();
+    expect(root.querySelector<HTMLInputElement>('#profile-number')?.value).toBe(student.studentNumber);
     expect(root.querySelector<HTMLInputElement>('#profile-grade')?.value).toBe('70');
     expect(root.querySelector('.save-status')?.textContent).toContain('Se reiniciaron');
   });

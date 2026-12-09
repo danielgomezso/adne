@@ -1,3 +1,4 @@
+import { TranslatePipe, Translator } from '../../core/translate';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { GameAudio } from './game-audio';
 
@@ -6,12 +7,14 @@ type Grid = (Player | null)[][];
 const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
 
 @Component({
+  imports: [TranslatePipe],
   selector: 'adne-board-game',
   templateUrl: './board-game.html',
   styleUrl: './board-game.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BoardGame {
+  private readonly translator = inject(Translator);
   readonly kind = input.required<'tic-tac-toe' | 'connect-four'>();
   private readonly audio = inject(GameAudio);
   private fallTimer?: ReturnType<typeof setTimeout>;
@@ -29,8 +32,9 @@ export class BoardGame {
   protected readonly wins = signal({ X: 0, O: 0, draw: 0 });
   protected readonly status = computed(() => {
     const outcome = this.outcome();
-    if (outcome === 'draw') return 'Empate.';
-    return outcome ? `Ganó ${outcome}.` : `Turno de ${this.turn()}.`;
+    if (outcome === 'draw') return this.translator.text('Empate.');
+    return outcome ? this.translator.text('Ganó {player}.', { player: outcome })
+      : this.translator.text('Turno de {player}.', { player: this.turn() });
   });
 
   constructor() {
@@ -77,7 +81,9 @@ export class BoardGame {
   }
 
   protected describeColumn(column: (Player | null)[], index: number): string {
-    return `Columna ${index + 1}, de arriba a abajo: ${column.map(mark => mark ?? 'vacía').join(', ')}`;
+    return this.translator.text('Columna {column}, de arriba a abajo: {contents}', {
+      column: index + 1, contents: column.map(mark => mark ?? this.translator.text('vacía')).join(', '),
+    });
   }
 
   protected restart(): void {

@@ -1,23 +1,24 @@
+import { TranslatePipe } from './core/translate';
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HealthService } from './core/health.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [TranslatePipe, RouterOutlet],
   template: `
     @if (showBanner() && health.status() !== 'ready') {
       <aside class="connection-banner" aria-live="polite">
         @if (health.status() === 'connecting') {
           <span class="connecting-dot" aria-hidden="true"></span>
           @if (extendedWait()) {
-            <span>El servidor sigue iniciándose. La conexión se volverá a comprobar automáticamente.</span>
+            <span>{{ 'El servidor sigue iniciándose. La conexión se volverá a comprobar automáticamente.' | translate }}</span>
           } @else {
-            <span>Conectando con el servidor en la nube, esto puede tardar hasta 50 segundos la primera vez...</span>
+            <span>{{ 'Conectando con el servidor en la nube, esto puede tardar hasta 50 segundos la primera vez...' | translate }}</span>
           }
         } @else {
-          <span>No se pudo conectar con el servidor.</span>
-          <button type="button" (click)="health.retry()">Reintentar conexión</button>
+          <span>{{ 'No se pudo conectar con el servidor.' | translate }}</span>
+          <button type="button" (click)="health.retry()">{{ 'Reintentar conexión' | translate }}</button>
         }
       </aside>
     }

@@ -1,3 +1,5 @@
+import { TranslatePipe } from '../core/translate';
+import { LoginDinosaur } from './login-dinosaur';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +12,7 @@ import { PasswordInput } from './password-input';
 
 @Component({
   selector: 'adne-login',
-  imports: [PasswordInput, ReactiveFormsModule, RouterLink],
+  imports: [TranslatePipe, LoginDinosaur, PasswordInput, ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './auth-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

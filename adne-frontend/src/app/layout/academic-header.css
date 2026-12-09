@@ -1,7 +1,7 @@
-.account-header { background: var(--color-white); border-bottom: 1px solid var(--color-border-subtle); }
+.account-header { background: var(--color-surface); border-bottom: 1px solid var(--color-border-subtle); }
 .account-bar {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   width: min(100% - 3rem, 70rem);
   min-height: 4.75rem;
@@ -31,7 +31,7 @@
 .logout-button { min-height: 2.75rem; padding-inline: var(--space-3); }
 @media (max-width: 44rem) {
   .account-bar {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
     width: calc(100% - 1.5rem);
     gap: 0 var(--space-2);
     padding-bottom: var(--space-2);
@@ -39,6 +39,7 @@
   .wordmark { justify-self: start; }
   .wordmark img { width: 5.5rem; }
   .logout-button { grid-column: 2; grid-row: 1; font-size: var(--font-size-sm); }
+  adne-settings { grid-column: 3; grid-row: 1; justify-self: end; }
   .account-actions {
     grid-column: 1 / -1;
     display: grid;
@@ -61,3 +62,5 @@
 @media (max-width: 24rem) {
   .account-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.wordmark img { background: var(--color-white); border-radius: var(--radius-input); }

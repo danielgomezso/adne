@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../core/translate';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,7 +18,7 @@ type EvaluationContext = { term: Term } & (
 
 @Component({
   selector: 'adne-evaluation-editor',
-  imports: [ReactiveFormsModule],
+  imports: [TranslatePipe, ReactiveFormsModule],
   templateUrl: './evaluation-editor.html',
   styleUrl: './course-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

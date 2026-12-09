@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../core/translate';
 import { ChangeDetectionStrategy, Component, DestroyRef, DOCUMENT, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +17,7 @@ import { ScheduleService } from './schedule.service';
 
 @Component({
   selector: 'app-schedule',
-  imports: [AcademicHeader, FormsModule],
+  imports: [TranslatePipe, AcademicHeader, FormsModule],
   templateUrl: './schedule.html',
   styleUrl: './schedule.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

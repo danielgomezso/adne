@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../core/translate';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,7 +15,7 @@ function passwordLengthInBytes(control: AbstractControl<string>) {
 
 @Component({
   selector: 'adne-register',
-  imports: [PasswordInput, ReactiveFormsModule, RouterLink],
+  imports: [TranslatePipe, PasswordInput, ReactiveFormsModule, RouterLink],
   templateUrl: './register.html',
   styleUrl: './auth-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

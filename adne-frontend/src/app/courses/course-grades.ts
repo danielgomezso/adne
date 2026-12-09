@@ -13,11 +13,10 @@ export const scoreScales = [
 
 export type ScoreScale = typeof scoreScales[number]['value'];
 
-const numberFormat = new Intl.NumberFormat('es-CR', { maximumFractionDigits: 2 });
 const epsilon = 1e-9;
 
-export function formatNumber(value: number): string {
-  return numberFormat.format(value);
+export function formatNumber(value: number, locale = 'es-CR'): string {
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
 }
 
 export function roundToCents(value: number): number {
@@ -44,11 +43,12 @@ export function fromPoints(points: number, scale: ScoreScale, totalPoints: numbe
   return scale === 'points' ? points : points / totalPoints * 100;
 }
 
-export function formatResult(evaluation: Evaluation, scale: ScoreScale): string {
+export function formatResult(evaluation: Evaluation, scale: ScoreScale, locale = 'es-CR',
+                             pending = 'Pendiente de calificar'): string {
   const { earnedPoints, totalPoints } = evaluation;
-  if (earnedPoints === null) return 'Pendiente de calificar';
-  const score = formatNumber(fromPoints(earnedPoints, scale, totalPoints));
-  if (scale === 'points') return `${score} / ${formatNumber(totalPoints)} pts`;
+  if (earnedPoints === null) return pending;
+  const score = formatNumber(fromPoints(earnedPoints, scale, totalPoints), locale);
+  if (scale === 'points') return `${score} / ${formatNumber(totalPoints, locale)} pts`;
   return scale === 'percentage' ? `${score} %` : `${score} / 100`;
 }
 

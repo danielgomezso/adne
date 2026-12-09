@@ -1,0 +1,80 @@
+<details #panel class="documents-panel" (toggle)="panel.open && load()">
+  <summary>
+    <h2>{{ 'Documentación importante' | translate }}</h2>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg>
+  </summary>
+  <div class="documents-body" [attr.aria-busy]="busy()">
+    @if (filtered(); as documents) {
+      <form [formGroup]="form" (ngSubmit)="save()" class="document-form" novalidate #editor>
+        <h3>{{ (editing() ? 'Editar documento' : 'Nuevo documento') | translate }}</h3>
+        <p id="document-help">{{ 'Agrega textos o enlaces que consideres importantes para tu carrera o matrícula.' | translate }}</p>
+        <fieldset [disabled]="busy()">
+          <div class="field-grid">
+            <label class="form-field">{{ 'Título' | translate }}
+              <input formControlName="title" maxlength="160" required
+                [attr.aria-invalid]="form.controls.title.touched && form.controls.title.invalid">
+            </label>
+            <label class="form-field">{{ 'Tipo de documento' | translate }}
+              <select formControlName="documentType">
+                @for (type of typeOptions; track type) { <option [value]="type">{{ types[type] | translate }}</option> }
+              </select>
+            </label>
+          </div>
+          <label class="form-field">{{ 'Contenido' | translate }}
+            <textarea formControlName="content" rows="4" maxlength="10000" required aria-describedby="document-help"
+              [attr.aria-invalid]="form.controls.content.touched && form.controls.content.invalid"></textarea>
+          </label>
+          @if (form.touched && form.invalid) {
+            <p class="form-error" role="alert">{{ 'Escribe un título y el contenido del documento.' | translate }}</p>
+          }
+          <div class="document-actions">
+            <button type="submit" class="primary-button">{{ (editing() ? 'Guardar cambios' : 'Crear documento') | translate }}</button>
+            @if (editing()) {
+              <button type="button" class="secondary-button" (click)="edit()">{{ 'Cancelar' | translate }}</button>
+            }
+          </div>
+        </fieldset>
+      </form>
+
+      <label class="form-field">{{ 'Buscar documentos' | translate }}
+        <input #search type="search" [value]="query()" (input)="query.set(search.value)">
+      </label>
+      <p role="status">{{ notice() | translate }}</p>
+      <ul class="document-list">
+        @for (document of documents; track document.id) {
+          <li class="document-card">
+            <h3>{{ document.title }}</h3>
+            <p class="document-type">{{ types[document.documentType] | translate }}</p>
+            <p class="document-content">{{ document.content }}</p>
+            <div class="document-actions">
+              @if (externalUrl(document.content); as url) {
+                <a class="secondary-button" [href]="url" target="_blank" rel="noopener noreferrer">{{ 'Abrir enlace' | translate }}</a>
+              }
+              <button type="button" class="secondary-button" [disabled]="busy()" (click)="copy(document.content)">{{ 'Copiar contenido' | translate }}</button>
+              <button type="button" class="secondary-button" [disabled]="busy()" (click)="edit(document); editor.querySelector('input')?.focus()">{{ 'Editar' | translate }}</button>
+              <button type="button" class="secondary-button" [disabled]="busy()" (click)="removing.set(document); error.set(''); deleteDocument.showModal()">{{ 'Eliminar' | translate }}</button>
+            </div>
+          </li>
+        } @empty {
+          <li>{{ (query().trim() ? 'No hay documentos que coincidan con la búsqueda.' : 'Aún no tienes documentos.') | translate }}</li>
+        }
+      </ul>
+    } @else if (busy()) {
+      <p role="status">{{ 'Cargando documentos…' | translate }}</p>
+    } @else if (error()) {
+      <button type="button" class="secondary-button" (click)="load()">{{ 'Reintentar' | translate }}</button>
+    }
+    @if (error() && !deleteDocument.open) { <p class="form-error" role="alert">{{ error() | translate }}</p> }
+  </div>
+</details>
+
+<dialog #deleteDocument class="delete-document" aria-labelledby="delete-document-title"
+  (cancel)="busy() && $event.preventDefault()">
+  <h3 id="delete-document-title">{{ '¿Eliminar el documento?' | translate }}</h3>
+  <p>{{ removing()?.title }}</p>
+  @if (error()) { <p class="form-error" role="alert">{{ error() | translate }}</p> }
+  <div class="document-actions">
+    <button class="secondary-button" type="button" autofocus [disabled]="busy()" (click)="deleteDocument.close()">{{ 'Cancelar' | translate }}</button>
+    <button class="primary-button" type="button" [disabled]="busy()" (click)="remove(deleteDocument)">{{ 'Eliminar' | translate }}</button>
+  </div>
+</dialog>

@@ -69,7 +69,7 @@ describe('Academic dashboard', () => {
     refresh();
     expect(root.querySelector('.day-detail')?.textContent).toContain('Primer parcial');
 
-    const dialog = root.querySelector('dialog')!;
+    const dialog = root.querySelector<HTMLDialogElement>('.archive-dialog')!;
     dialog.showModal = () => { dialog.open = true; };
     dialog.close = () => { dialog.open = false; };
     root.querySelector<HTMLButtonElement>('.closing-banner .primary-button')!.click();
@@ -97,7 +97,7 @@ describe('Academic dashboard', () => {
       field.value = value;
       field.dispatchEvent(new Event('input', { bubbles: true }));
     };
-    const submit = () => root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    const submit = () => root.querySelector('form.cycle-form')!.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     fill('name', '  Segundo semestre  ');
     fill('start', '2099-07-01');
     fill('end', '2099-06-15');

@@ -3,43 +3,43 @@
 <main class="courses">
   <header class="page-heading">
     <div>
-      <h1 #pageHeading tabindex="-1">Cursos y Calificaciones</h1>
-      @if (!requestedId()) { <p>Selecciona un curso para ver sus rubros, evaluaciones y calificaciones.</p> }
+      <h1 #pageHeading tabindex="-1">{{ 'Cursos y Calificaciones' | translate }}</h1>
+      @if (!requestedId()) { <p>{{ 'Selecciona un curso para ver sus rubros, evaluaciones y calificaciones.' | translate }}</p> }
     </div>
     @if (!loading() && !loadError()) {
       <div class="actions">
         @if (reportTerm(); as term) {
           <button class="secondary-button" type="button" [disabled]="downloading()"
-            [attr.aria-label]="'Descargar PDF de ' + term.name" (click)="downloadReport(term)">
-            {{ downloading() ? 'Preparando PDF…' : 'Reporte semestral PDF' }}
+            [attr.aria-label]="'Descargar PDF de {name}' | translate: { name: term.name }" (click)="downloadReport(term)">
+            {{ ((downloading() ? 'Preparando PDF…' : 'Reporte semestral PDF') | translate) }}
           </button>
         }
-        <button class="primary-button" type="button" [disabled]="!activeTerm() || !degrees().length" (click)="openCourseEditor()">Nuevo curso</button>
+        <button class="primary-button" type="button" [disabled]="!activeTerm() || !degrees().length" (click)="openCourseEditor()">{{ 'Nuevo curso' | translate }}</button>
       </div>
     }
   </header>
 
   @if (loading()) {
-    <p class="panel" role="status">Cargando tus cursos…</p>
+    <p class="panel" role="status">{{ 'Cargando tus cursos…' | translate }}</p>
   } @else if (loadError()) {
     <div class="panel retry">
-      <p role="alert">{{ loadError() }}</p>
-      <button class="secondary-button" type="button" (click)="load()">Volver a intentar</button>
+      <p role="alert">{{ (loadError() | translate) }}</p>
+      <button class="secondary-button" type="button" (click)="load()">{{ 'Volver a intentar' | translate }}</button>
     </div>
   } @else {
     @if (!activeTerm() || !degrees().length) {
       <p class="setup-note">
-        Para crear un curso necesitas
-        @if (!activeTerm()) { <a class="text-link" routerLink="/dashboard">un ciclo activo</a> }
-        @if (!activeTerm() && !degrees().length) { y }
-        @if (!degrees().length) { <a class="text-link" routerLink="/careers">una carrera</a> }.
+        {{ 'Para crear un curso necesitas' | translate }}
+        @if (!activeTerm()) { <a class="text-link" routerLink="/dashboard">{{ 'un ciclo activo' | translate }}</a> }
+        @if (!activeTerm() && !degrees().length) { {{ 'y' | translate }} }
+        @if (!degrees().length) { <a class="text-link" routerLink="/careers">{{ 'una carrera' | translate }}</a> }.
       </p>
     }
-    <p class="notice" role="status">{{ notice() }}</p>
-    @if (reportError()) { <p class="form-error notice" role="alert">{{ reportError() }}</p> }
+    <p class="notice" role="status">{{ notice() | translate: noticeParameters() }}</p>
+    @if (reportError()) { <p class="form-error notice" role="alert">{{ (reportError() | translate) }}</p> }
 
     @if (requestedId()) {
-      <a class="secondary-button back-link" routerLink="/courses"><span aria-hidden="true">←</span> Volver a mis cursos</a>
+      <a class="secondary-button back-link" routerLink="/courses"><span aria-hidden="true">←</span> {{ 'Volver a mis cursos' | translate }}</a>
     }
 
     @if (selectedCourse(); as course) {
@@ -49,16 +49,16 @@
           <header class="detail-heading">
             <div>
               <h2 id="course-heading" #courseHeading tabindex="-1">{{ course.name }}</h2>
-              <p>{{ degreesById().get(course.degreeId)?.name }} · {{ term?.name ?? 'Ciclo sin identificar' }}</p>
+              <p>{{ degreesById().get(course.degreeId)?.name }} · {{ term?.name ?? ('Ciclo sin identificar' | translate) }}</p>
               @if (course.code) { <p>{{ course.code }}</p> }
-              @if (term?.archived) { <p class="archive-label">Ciclo archivado · Solo lectura</p> }
+              @if (term?.archived) { <p class="archive-label">{{ 'Ciclo archivado · Solo lectura' | translate }}</p> }
             </div>
             @if (term && !term.archived) {
               <div class="actions">
                 @if (state?.status === 'ready') {
-                  <button class="secondary-button" type="button" (click)="editCourse(course, state.groups)">Editar curso</button>
+                  <button class="secondary-button" type="button" (click)="editCourse(course, state.groups)">{{ 'Editar curso' | translate }}</button>
                 }
-                <button class="secondary-button" type="button" (click)="openDelete(course)">Eliminar curso</button>
+                <button class="secondary-button" type="button" (click)="openDelete(course)">{{ 'Eliminar curso' | translate }}</button>
               </div>
             }
           </header>
@@ -67,49 +67,49 @@
             @if (progress(); as result) {
               <section class="progress-section" aria-labelledby="progress-heading">
                 <div class="section-heading">
-                  <h3 id="progress-heading">Progreso del curso</h3>
-                  <p>Nota mínima para aprobar <strong>{{ formatNumber(course.passingGrade) }} / 100</strong></p>
+                  <h3 id="progress-heading">{{ 'Progreso del curso' | translate }}</h3>
+                  <p>{{ 'Nota mínima para aprobar' | translate }} <strong>{{ formatNumber(course.passingGrade) }} / 100</strong></p>
                 </div>
                 <adne-course-progress-chart [progress]="result" />
                 <dl class="progress-legend">
-                  <div><dt><span class="swatch earned" aria-hidden="true"></span> Ganado</dt><dd>{{ formatNumber(result.earned) }} %</dd></div>
-                  <div><dt><span class="swatch lost" aria-hidden="true"></span> Perdido</dt><dd>{{ formatNumber(result.lost) }} %</dd></div>
-                  <div><dt><span class="swatch remaining" aria-hidden="true"></span> Pendiente</dt><dd>{{ formatNumber(result.pending) }} %</dd></div>
+                  <div><dt><span class="swatch earned" aria-hidden="true"></span> {{ 'Ganado' | translate }}</dt><dd>{{ formatNumber(result.earned) }} %</dd></div>
+                  <div><dt><span class="swatch lost" aria-hidden="true"></span> {{ 'Perdido' | translate }}</dt><dd>{{ formatNumber(result.lost) }} %</dd></div>
+                  <div><dt><span class="swatch remaining" aria-hidden="true"></span> {{ 'Pendiente' | translate }}</dt><dd>{{ formatNumber(result.pending) }} %</dd></div>
                 </dl>
                 <dl class="metrics">
-                  <div><dt>Nota acumulada</dt><dd>{{ formatNumber(result.earned) }} <small>/ 100</small></dd></div>
-                  <div><dt>Porcentaje evaluado</dt><dd>{{ formatNumber(result.evaluated) }} <small>%</small></dd></div>
-                  <div><dt>Cuánto falta para aprobar</dt><dd>{{ formatNumber(result.needed) }} <small>puntos sobre 100</small></dd></div>
+                  <div><dt>{{ 'Nota acumulada' | translate }}</dt><dd>{{ formatNumber(result.earned) }} <small>/ 100</small></dd></div>
+                  <div><dt>{{ 'Porcentaje evaluado' | translate }}</dt><dd>{{ formatNumber(result.evaluated) }} <small>%</small></dd></div>
+                  <div><dt>{{ 'Cuánto falta para aprobar' | translate }}</dt><dd>{{ formatNumber(result.needed) }} <small>{{ 'puntos sobre 100' | translate }}</small></dd></div>
                   <div>
-                    <dt>Nota mínima promedio en el porcentaje restante</dt>
+                    <dt>{{ 'Nota mínima promedio en el porcentaje restante' | translate }}</dt>
                     <dd>
                       @if (result.requiredAverage !== null) {
                         {{ formatNumber(result.requiredAverage) }} <small>/ 100</small>
                       } @else {
-                        Sin porcentaje restante
+                        {{ 'Sin porcentaje restante' | translate }}
                       }
                     </dd>
                   </div>
                 </dl>
                 @if (result.passed) {
-                  <p class="progress-message">Ya alcanzaste la nota mínima para aprobar.</p>
+                  <p class="progress-message">{{ 'Ya alcanzaste la nota mínima para aprobar.' | translate }}</p>
                 } @else if (!result.canPass) {
-                  <p class="progress-message">El porcentaje restante no alcanza para llegar a la nota mínima con la ponderación actual.</p>
+                  <p class="progress-message">{{ 'El porcentaje restante no alcanza para llegar a la nota mínima con la ponderación actual.' | translate }}</p>
                 }
                 @if (assignedWeight() < 100) {
-                  <p class="progress-message">Falta asignar {{ formatNumber(100 - assignedWeight()) }} % del curso. Ese porcentaje sigue pendiente.</p>
+                  <p class="progress-message">{{ 'Falta asignar {part0} % del curso. Ese porcentaje sigue pendiente.' | translate: { part0: formatNumber(100 - assignedWeight()) } }}</p>
                 }
               </section>
             }
 
             <section class="assessments" aria-labelledby="assessments-heading">
               <div class="section-heading">
-                <h3 id="assessments-heading">Rubros y evaluaciones</h3>
+                <h3 id="assessments-heading">{{ 'Rubros y evaluaciones' | translate }}</h3>
                 @if (state.groups.length) {
                   <div class="scale-select">
-                    <label for="result-scale">Mostrar resultados en</label>
+                    <label for="result-scale">{{ 'Mostrar resultados en' | translate }}</label>
                     <select id="result-scale" [formControl]="scaleControl">
-                      @for (item of scales; track item.value) { <option [value]="item.value">{{ item.label }}</option> }
+                      @for (item of scales; track item.value) { <option [value]="item.value">{{ (item.label | translate) }}</option> }
                     </select>
                   </div>
                 }
@@ -124,15 +124,15 @@
                       <h4 [id]="'category-' + category.id">{{ category.name }} <span>{{ formatNumber(category.weight) }} %</span></h4>
                       <p>
                         @if (category.expectedCount !== null) {
-                          {{ group.evaluations.length }} de {{ category.expectedCount }} evaluaciones registradas
+                          {{ '{part0} de {part1} evaluaciones registradas' | translate: { part0: group.evaluations.length, part1: category.expectedCount } }}
                         } @else {
-                          Por definir · {{ group.evaluations.length }} {{ group.evaluations.length === 1 ? 'evaluación registrada' : 'evaluaciones registradas' }}
+                          {{ 'Por definir · {part0} {part1}' | translate: { part0: group.evaluations.length, part1: ((group.evaluations.length === 1 ? 'evaluación registrada' : 'evaluaciones registradas') | translate) } }}
                         }
-                        @if (evaluationWeight(group)) { · {{ formatNumber(evaluationWeight(group)) }} % por evaluación }
+                        @if (evaluationWeight(group)) { {{ '· {part0} % por evaluación' | translate: { part0: formatNumber(evaluationWeight(group)) } }} }
                       </p>
                     </div>
                     @if (term && !term.archived && !isFull) {
-                      <button class="secondary-button" type="button" (click)="editEvaluation(category)">Agregar evaluación</button>
+                      <button class="secondary-button" type="button" (click)="editEvaluation(category)">{{ 'Agregar evaluación' | translate }}</button>
                     }
                   </div>
                   @if (group.evaluations.length) {
@@ -146,47 +146,47 @@
                           <p class="evaluation-result">{{ formatResult(evaluation, scale()) }}</p>
                           @if (term && !term.archived) {
                             <div class="row-actions">
-                              <button class="text-link" type="button" [attr.aria-label]="'Editar ' + evaluation.title"
-                                (click)="editEvaluation(category, evaluation)">Editar</button>
-                              <button class="text-link" type="button" [attr.aria-label]="'Eliminar ' + evaluation.title"
-                                (click)="deleteEvaluation(category, evaluation)">Eliminar</button>
+                              <button class="text-link" type="button" [attr.aria-label]="'Editar {name}' | translate: { name: evaluation.title }"
+                                (click)="editEvaluation(category, evaluation)">{{ 'Editar' | translate }}</button>
+                              <button class="text-link" type="button" [attr.aria-label]="'Eliminar {name}' | translate: { name: evaluation.title }"
+                                (click)="deleteEvaluation(category, evaluation)">{{ 'Eliminar' | translate }}</button>
                             </div>
                           }
                         </li>
                       }
                     </ul>
                   } @else {
-                    <p class="category-empty">Este rubro aún no tiene evaluaciones registradas.</p>
+                    <p class="category-empty">{{ 'Este rubro aún no tiene evaluaciones registradas.' | translate }}</p>
                   }
                 </section>
               } @empty {
-                <p>Aún no hay rubros configurados para este curso.</p>
+                <p>{{ 'Aún no hay rubros configurados para este curso.' | translate }}</p>
               }
             </section>
           } @else if (state?.status === 'error') {
             <div class="retry">
-              <p role="alert">{{ state.message }}</p>
-              <button class="secondary-button" type="button" (click)="reloadDetails()">Volver a intentar</button>
+              <p role="alert">{{ state.message | translate }}</p>
+              <button class="secondary-button" type="button" (click)="reloadDetails()">{{ 'Volver a intentar' | translate }}</button>
             </div>
           } @else {
-            <p role="status">Cargando rubros y evaluaciones…</p>
+            <p role="status">{{ 'Cargando rubros y evaluaciones…' | translate }}</p>
           }
         </article>
     } @else if (requestedId()) {
-      <p class="panel" role="status">Este curso ya no está disponible.</p>
+      <p class="panel" role="status">{{ 'Este curso ya no está disponible.' | translate }}</p>
     } @else if (listedCourses().length) {
       <section aria-labelledby="directory-label">
-        <h2 id="directory-label">Mis cursos</h2>
+        <h2 id="directory-label">{{ 'Mis cursos' | translate }}</h2>
         <ul class="course-directory">
           @for (item of listedCourses(); track item.id) {
             @let term = termsById().get(item.termId);
             <li>
               <a class="panel course-card" routerLink="/courses" [queryParams]="{ course: item.id }">
                 <h3>{{ item.name }}</h3>
-                <p>{{ item.code ? item.code + ' · ' : '' }}{{ term?.name ?? 'Ciclo sin identificar' }}</p>
+                <p>{{ item.code ? item.code + ' · ' : '' }} {{ term?.name ?? ('Ciclo sin identificar' | translate) }}</p>
                 @if (degreesById().get(item.degreeId); as degree) { <p>{{ degree.name }}</p> }
-                @if (term?.archived) { <span class="archive-label">Archivado</span> }
-                <span class="card-action" aria-hidden="true">Ver curso <span>→</span></span>
+                @if (term?.archived) { <span class="archive-label">{{ 'Archivado' | translate }}</span> }
+                <span class="card-action" aria-hidden="true">{{ 'Ver curso' | translate }} <span>→</span></span>
               </a>
             </li>
           }
@@ -194,8 +194,8 @@
       </section>
     } @else {
       <section class="panel empty-panel" aria-labelledby="empty-heading">
-        <h2 id="empty-heading">Aún no tienes cursos</h2>
-        <p>Agrega un curso para configurar sus rubros y registrar tus calificaciones.</p>
+        <h2 id="empty-heading">{{ 'Aún no tienes cursos' | translate }}</h2>
+        <p>{{ 'Agrega un curso para configurar sus rubros y registrar tus calificaciones.' | translate }}</p>
       </section>
     }
   }
@@ -206,13 +206,13 @@
 
 <dialog #deleteDialog class="panel delete-dialog" role="alertdialog" aria-labelledby="delete-course-heading"
   aria-describedby="delete-course-description" (cancel)="closeDelete($event)">
-  <h2 id="delete-course-heading">¿Eliminar el curso?</h2>
-  <p id="delete-course-description">Se eliminará <strong>{{ pendingDeletion()?.name }}</strong> junto con sus rubros, evaluaciones y calificaciones. Esta acción es permanente.</p>
-  @if (deleteError()) { <p class="form-error" role="alert">{{ deleteError() }}</p> }
+  <h2 id="delete-course-heading">{{ '¿Eliminar el curso?' | translate }}</h2>
+  <p id="delete-course-description">{{ 'Se eliminará' | translate }} <strong>{{ pendingDeletion()?.name }}</strong> {{ 'junto con sus rubros, evaluaciones y calificaciones. Esta acción es permanente.' | translate }}</p>
+  @if (deleteError()) { <p class="form-error" role="alert">{{ (deleteError() | translate) }}</p> }
   <div class="actions">
-    <button class="secondary-button" type="button" autofocus [disabled]="deleting()" (click)="closeDelete()">Cancelar</button>
+    <button class="secondary-button" type="button" autofocus [disabled]="deleting()" (click)="closeDelete()">{{ 'Cancelar' | translate }}</button>
     <button class="primary-button" type="button" [disabled]="deleting()" (click)="confirmDelete()">
-      {{ deleting() ? 'Eliminando…' : 'Sí, eliminar curso' }}
+      {{ ((deleting() ? 'Eliminando…' : 'Sí, eliminar curso') | translate) }}
     </button>
   </div>
 </dialog>

@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/translate';
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { DinoRunner } from './dino-runner';
 import { BoardGame } from './board-game';
@@ -11,7 +12,7 @@ const games = [
 
 @Component({
   selector: 'adne-mini-games',
-  imports: [DinoRunner, BoardGame, SoundToggle],
+  imports: [TranslatePipe, DinoRunner, BoardGame, SoundToggle],
   templateUrl: './mini-games.html',
   styleUrl: './mini-games.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

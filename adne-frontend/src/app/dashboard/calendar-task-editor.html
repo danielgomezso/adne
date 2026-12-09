@@ -1,28 +1,28 @@
 <dialog #dialog class="editor delete-editor" aria-labelledby="calendar-task-title" (cancel)="close($event)">
-  <h2 id="calendar-task-title">Nueva tarea no evaluada</h2>
+  <h2 id="calendar-task-title">{{ 'Nueva tarea no evaluada' | translate }}</h2>
   <p class="editor-context">{{ term()?.name }}</p>
 
   <form [formGroup]="form" (ngSubmit)="save()" class="form-stack" novalidate>
     <fieldset class="form-stack" [disabled]="pending()">
       <div class="form-field">
-        <label for="calendar-task-name">Nombre de la tarea</label>
+        <label for="calendar-task-name">{{ 'Nombre de la tarea' | translate }}</label>
         <input id="calendar-task-name" formControlName="title" maxlength="160" required autofocus
           [attr.aria-invalid]="submitted() && form.controls.title.invalid">
-        @if (submitted() && form.controls.title.invalid) { <p class="field-note">Ingresa el nombre de la tarea.</p> }
+        @if (submitted() && form.controls.title.invalid) { <p class="field-note">{{ 'Ingresa el nombre de la tarea.' | translate }}</p> }
       </div>
       <div class="form-field">
-        <label for="calendar-task-date">Fecha</label>
+        <label for="calendar-task-date">{{ 'Fecha' | translate }}</label>
         <input id="calendar-task-date" type="date" formControlName="dueDate" required
           [min]="term()?.startDate ?? ''" [max]="term()?.endDate ?? ''"
           [attr.aria-invalid]="submitted() && dateInvalid()">
-        @if (submitted() && dateInvalid()) { <p class="field-note">Ingresa una fecha dentro del ciclo lectivo.</p> }
+        @if (submitted() && dateInvalid()) { <p class="field-note">{{ 'Ingresa una fecha dentro del ciclo lectivo.' | translate }}</p> }
       </div>
     </fieldset>
 
-    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+    @if (error()) { <p class="form-error" role="alert">{{ (error() | translate) }}</p> }
     <div class="editor-actions">
-      <button class="secondary-button" type="button" [disabled]="pending()" (click)="close()">Cancelar</button>
-      <button class="primary-button" type="submit" [disabled]="pending()">{{ pending() ? 'Guardando…' : 'Guardar tarea' }}</button>
+      <button class="secondary-button" type="button" [disabled]="pending()" (click)="close()">{{ 'Cancelar' | translate }}</button>
+      <button class="primary-button" type="submit" [disabled]="pending()">{{ ((pending() ? 'Guardando…' : 'Guardar tarea') | translate) }}</button>
     </div>
   </form>
 </dialog>

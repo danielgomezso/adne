@@ -1,33 +1,33 @@
 <div class="runner-stage">
-  <canvas #canvas width="720" height="250" tabindex="0" aria-label="Pista de Dino Runner"
+  <canvas #canvas width="720" height="250" tabindex="0" [attr.aria-label]="'Pista de Dino Runner' | translate"
     aria-describedby="runner-controls" [class.playing]="phase() === 'playing'"
     (pointerdown)="tapTrack($event)" (keydown)="handleKey($event)"
     (keyup)="releaseKey($event)" (blur)="releaseDuck()">
-    Tu navegador no admite el lienzo de Dino Runner.
+    {{ 'Tu navegador no admite el lienzo de Dino Runner.' | translate }}
   </canvas>
   <div class="runner-score">
-    <span><abbr title="Mejor intento">HI</abbr> {{ bestText() }}</span>
-    <span><span class="sr-only">Puntuación actual: </span>{{ scoreText() }}</span>
+    <span><abbr [title]="'Mejor intento' | translate">{{ 'HI' | translate }}</abbr> {{ bestText() }}</span>
+    <span><span class="sr-only">{{ 'Puntuación actual:' | translate }} </span>{{ scoreText() }}</span>
   </div>
   @if (phase() !== 'playing') {
     <div class="runner-start">
       @if (unavailable()) {
-        <p role="status">Dino Runner no está disponible en este navegador.</p>
+        <p role="status">{{ 'Dino Runner no está disponible en este navegador.' | translate }}</p>
       } @else {
         @if (phase() === 'ended') {
-          <p role="status">{{ newRecord() ? 'Nuevo récord.' : 'Fin de la partida.' }} Puntuación: {{ score() }}.</p>
+          <p role="status">{{ '{part0} Puntuación: {part1}.' | translate: { part0: ((newRecord() ? 'Nuevo récord.' : 'Fin de la partida.') | translate), part1: score() } }}</p>
         }
         <button class="primary-button" type="button" (click)="start()">
-          {{ phase() === 'ended' ? 'Reintentar' : 'Iniciar' }}
+          {{ ((phase() === 'ended' ? 'Reintentar' : 'Iniciar') | translate) }}
         </button>
       }
     </div>
   }
 </div>
 <div class="runner-help">
-  <p id="runner-controls">Salta con Espacio, Flecha Arriba o un toque en la pista. Agáchate con Flecha Abajo o con el botón.</p>
+  <p id="runner-controls">{{ 'Salta con Espacio, Flecha Arriba o un toque en la pista. Agáchate con Flecha Abajo o con el botón.' | translate }}</p>
   @if (phase() === 'playing') {
     <button class="secondary-button duck-button" type="button" [attr.aria-pressed]="touchDuck()"
-      (click)="toggleDuck()">Agacharse</button>
+      (click)="toggleDuck()">{{ 'Agacharse' | translate }}</button>
   }
 </div>

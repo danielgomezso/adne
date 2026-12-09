@@ -1,0 +1,52 @@
+<section class="focus-card" aria-labelledby="focus-title">
+  <div class="clock">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="track" cx="60" cy="60" r="53" />
+      <circle class="progress" cx="60" cy="60" r="53" pathLength="1"
+        stroke-dasharray="1" [attr.stroke-dashoffset]="1 - progress()" />
+    </svg>
+    <div class="clock-face">
+      <span role="timer">{{ time() }}</span>
+      <span role="status">{{ (phase() === 'focus' ? 'Concentración' : phase() === 'break' ? 'Pausa' : 'Sesión completada') | translate }}</span>
+    </div>
+  </div>
+
+  <div class="focus-controls">
+    <h2 id="focus-title">{{ 'Cronómetro de concentración' | translate }}</h2>
+    <p class="round" aria-live="polite">{{ 'Ronda {current} de {total}' | translate: { current: round(), total: config().rounds } }}</p>
+    <label class="form-field">{{ 'Modo de tiempo' | translate }}
+      <select #modeSelect (change)="selectMode(modeSelect.selectedIndex)">
+        @for (preset of presets; track preset.name) {
+          <option>{{ '{name} · {focus}/{rest} min' | translate: { name: (preset.name | translate), focus: preset.focus, rest: preset.rest } }}</option>
+        }
+        <option>{{ 'Personalizado' | translate }}</option>
+      </select>
+    </label>
+    @if (mode() === presets.length) {
+      <div class="custom-fields">
+        <label class="form-field">{{ 'Minutos de concentración' | translate }}
+          <input type="number" min="1" max="180" step="1" #focus [value]="custom().focus" (change)="setCustom('focus', focus)">
+        </label>
+        <label class="form-field">{{ 'Minutos de pausa' | translate }}
+          <input type="number" min="1" max="120" step="1" #rest [value]="custom().rest" (change)="setCustom('rest', rest)">
+        </label>
+        <label class="form-field">{{ 'Rondas' | translate }}
+          <input type="number" min="1" max="20" step="1" #rounds [value]="custom().rounds" (change)="setCustom('rounds', rounds)">
+        </label>
+      </div>
+    }
+    <div class="focus-actions">
+      @if (running()) {
+        <button class="primary-button" type="button" (click)="pause()">{{ 'Pausar' | translate }}</button>
+      } @else {
+        <button class="primary-button" type="button" (click)="start()">{{ 'Iniciar' | translate }}</button>
+      }
+      <button class="secondary-button" type="button" (click)="reset()">{{ 'Reiniciar' | translate }}</button>
+      @if (phase() === 'break') {
+        <button class="secondary-button" type="button" (click)="addBreakMinute()">{{ 'Agregar 1 min de pausa' | translate }}</button>
+      } @else if (phase() === 'focus') {
+        <button class="secondary-button" type="button" (click)="takeBreak()">{{ 'Tomar pausa' | translate }}</button>
+      }
+    </div>
+  </div>
+</section>

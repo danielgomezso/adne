@@ -1,0 +1,66 @@
+<button type="button" class="secondary-button settings-button" aria-haspopup="dialog"
+  [attr.aria-label]="'Ajustes' | translate" [title]="'Ajustes' | translate" (click)="settings.showModal()">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M10 3h4l.6 2.5 2 .9 2.2-1.3 2.8 2.8-1.3 2.2.9 2 2.5.6v4l-2.5.6-.9 2 1.3 2.2-2.8 2.8-2.2-1.3-2 .9-.6 2.5h-4l-.6-2.5-2-.9-2.2 1.3-2.8-2.8 1.3-2.2-.9-2-2.5-.6v-4l2.5-.6.9-2-1.3-2.2 2.8-2.8 2.2 1.3 2-.9z" transform="translate(2 0) scale(.83)"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+</button>
+
+<dialog #settings class="settings-panel" aria-labelledby="settings-title">
+  <div class="settings-heading">
+    <h2 id="settings-title">{{ 'Ajustes' | translate }}</h2>
+    <form method="dialog"><button class="secondary-button" autofocus>{{ 'Cerrar' | translate }}</button></form>
+  </div>
+  @let current = preferences.current();
+  <section class="settings-section" aria-labelledby="appearance-title">
+    <h3 id="appearance-title">{{ 'Apariencia' | translate }}</h3>
+    <div class="form-field">
+      <label for="settings-theme">{{ 'Tema' | translate }}</label>
+      <select id="settings-theme" #theme [value]="current.theme" (change)="preferences.update({ theme: theme.value === 'dark' ? 'dark' : 'light' })">
+        <option value="light">{{ 'Tema claro' | translate }}</option>
+        <option value="dark">{{ 'Tema oscuro' | translate }}</option>
+      </select>
+    </div>
+    <label class="setting-check">
+      <input type="checkbox" [checked]="current.scheduled" (change)="preferences.update({ scheduled: !current.scheduled })">
+      {{ 'Cambio automático de tema por horario' | translate }}
+    </label>
+    @if (current.scheduled) {
+      <div class="field-grid">
+        <label class="form-field">{{ 'Inicio del tema oscuro' | translate }}
+          <input type="time" #darkFrom [value]="current.darkFrom" (change)="preferences.update({ darkFrom: darkFrom.value })">
+        </label>
+        <label class="form-field">{{ 'Regreso al tema claro' | translate }}
+          <input type="time" #lightFrom [value]="current.lightFrom" (change)="preferences.update({ lightFrom: lightFrom.value })">
+        </label>
+      </div>
+      @if (current.darkFrom === current.lightFrom) {
+        <p>{{ 'Con horas iguales se aplica el tema elegido.' | translate }}</p>
+      }
+    }
+  </section>
+  <section class="settings-section" aria-labelledby="language-title">
+    <h3 id="language-title">{{ 'Idioma' | translate }}</h3>
+    <div class="form-field">
+      <label for="settings-language">{{ 'Idioma de la aplicación' | translate }}</label>
+      <select id="settings-language" #languageSelect (change)="preferences.update({ language: languages[languageSelect.selectedIndex].code })">
+        @for (language of languages; track language.code) {
+          <option [value]="language.code" [selected]="language.code === preferences.language()" [attr.lang]="language.code">{{ language.name }}</option>
+        }
+      </select>
+    </div>
+  </section>
+  <section class="settings-section" aria-labelledby="contributors-title">
+    <h3 id="contributors-title">{{ 'Colaboradores' | translate }}</h3>
+    <div class="contributor-card">
+      <strong>Daniel Gómez Solano</strong>
+      <p>{{ 'Dueño y principal desarrollador del sitio.' | translate }}</p>
+      <p>{{ 'Estudiante de la carrera de Informática Empresarial de la UCR.' | translate }}</p>
+      <div class="settings-links">
+        <a class="secondary-button" href="https://danielgomezso.github.io/portafolio/" target="_blank" rel="noopener noreferrer">{{ 'Ver portafolio' | translate }}</a>
+        <a class="secondary-button" href="https://github.com/danielgomezso/adne" target="_blank" rel="noopener noreferrer">{{ 'Ver repositorio' | translate }}</a>
+      </div>
+    </div>
+    <p>{{ 'Gracias por darle una estrella (⭐) a ADNE en GitHub.' | translate }}</p>
+  </section>
+</dialog>

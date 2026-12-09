@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../core/translate';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -8,6 +9,7 @@ import { AcademicService, type Course, type Term } from '../core/academic.servic
 import { apiErrorMessage } from '../core/api-error';
 import { type Degree, type DegreeInput, DegreesService } from '../core/degrees.service';
 import { AcademicHeader } from '../layout/academic-header';
+import { ImportantDocuments } from './important-documents';
 
 const planUrlMaxLength = 2048;
 const nameOrder = new Intl.Collator('es-CR');
@@ -31,7 +33,7 @@ function validatePlanUrl(control: AbstractControl<string>) {
 
 @Component({
   selector: 'adne-careers',
-  imports: [AcademicHeader, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
+  imports: [TranslatePipe, AcademicHeader, ImportantDocuments, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
   templateUrl: './careers.html',
   styleUrl: './careers.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

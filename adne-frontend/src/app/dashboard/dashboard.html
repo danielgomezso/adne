@@ -2,43 +2,43 @@
 
 <main class="dashboard">
   <header class="welcome">
-    <h1>{{ firstName() ? '¡Hola, ' + firstName() + '!' : '¡Hola!' }}</h1>
-    <p>{{ quote() }}</p>
+    <h1>{{ firstName() ? ('¡Hola, {name}!' | translate: { name: firstName() }) : ('¡Hola!' | translate) }}</h1>
+    <p>{{ quote() | translate }}</p>
   </header>
 
   @if (loadingTerms()) {
-    <p class="card" role="status">Cargando tus ciclos lectivos…</p>
+    <p class="card" role="status">{{ 'Cargando tus ciclos lectivos…' | translate }}</p>
   } @else if (loadError()) {
     <section class="card load-error">
-      <p role="alert">{{ loadError() }}</p>
-      <button class="secondary-button" type="button" (click)="loadTerms()">Volver a intentar</button>
+      <p role="alert">{{ (loadError() | translate) }}</p>
+      <button class="secondary-button" type="button" (click)="loadTerms()">{{ 'Volver a intentar' | translate }}</button>
     </section>
   } @else {
     @if (canClose() && activeTerm(); as term) {
       <section class="closing-banner" aria-labelledby="closing-heading">
         <div>
-          <h2 id="closing-heading">Ya puedes cerrar {{ term.name }}</h2>
-          <p>El cierre está habilitado desde el <time [attr.datetime]="term.endDate">{{ formatDate(term.endDate) }}</time>. Descarga el reporte y archiva el ciclo cuando estés listo.</p>
+          <h2 id="closing-heading">{{ 'Ya puedes cerrar {part0}' | translate: { part0: term.name } }}</h2>
+          <p>{{ 'El cierre está habilitado desde el' | translate }} <time [attr.datetime]="term.endDate">{{ formatDate(term.endDate) }}</time>{{ '. Descarga el reporte y archiva el ciclo cuando estés listo.' | translate }}</p>
         </div>
         <div class="button-group">
           <button class="secondary-button" type="button" [disabled]="downloading() || saving()" (click)="downloadReport(term)">
-            {{ downloading() ? 'Preparando PDF…' : 'Descargar PDF' }}
+            {{ ((downloading() ? 'Preparando PDF…' : 'Descargar PDF') | translate) }}
           </button>
-          <button class="primary-button" type="button" [disabled]="saving()" (click)="openArchive()">Archivar ciclo</button>
+          <button class="primary-button" type="button" [disabled]="saving()" (click)="openArchive()">{{ 'Archivar ciclo' | translate }}</button>
         </div>
       </section>
     }
-    <p class="notice" role="status">{{ notice() }}</p>
-    @if (reportError()) { <p class="form-error report-error" role="alert">{{ reportError() }}</p> }
+    <p class="notice" role="status">{{ (notice() | translate) }}</p>
+    @if (reportError()) { <p class="form-error report-error" role="alert">{{ (reportError() | translate) }}</p> }
 
     <div class="dashboard-grid">
       <section class="card calendar-panel" aria-labelledby="calendar-heading">
         <div class="card-heading">
-          <h2 id="calendar-heading" #calendarHeading tabindex="-1">Calendario académico</h2>
+          <h2 id="calendar-heading" #calendarHeading tabindex="-1">{{ 'Calendario académico' | translate }}</h2>
           @if (selectedTerm(); as term) {
-            <p>{{ term.name }} @if (term.archived) { <span class="read-only"> · Historial de solo lectura</span> }</p>
+            <p>{{ term.name }} @if (term.archived) { <span class="read-only"> {{ '· Historial de solo lectura' | translate }}</span> }</p>
             @if (term.archived && activeTerm(); as active) {
-              <button class="text-link" type="button" (click)="showTerm(active.id)">Ver ciclo activo</button>
+              <button class="text-link" type="button" (click)="showTerm(active.id)">{{ 'Ver ciclo activo' | translate }}</button>
             }
           }
         </div>
@@ -51,7 +51,7 @@
               (addTask)="taskEditor.open(term, $event)" />
             @if (term.archived) {
               <div class="archived-courses">
-                <h3>Cursos archivados</h3>
+                <h3>{{ 'Cursos archivados' | translate }}</h3>
                 @if (detail.data.courses.length) {
                   <ul>
                     @for (course of detail.data.courses; track course.id) {
@@ -59,52 +59,52 @@
                     }
                   </ul>
                 } @else {
-                  <p>Este ciclo no tiene cursos registrados.</p>
+                  <p>{{ 'Este ciclo no tiene cursos registrados.' | translate }}</p>
                 }
               </div>
             }
           } @else if (detail?.status === 'error') {
             <div class="load-error">
-              <p role="alert">{{ detail.message }}</p>
-              <button class="secondary-button" type="button" (click)="retryDetails()">Volver a intentar</button>
+              <p role="alert">{{ detail.message | translate }}</p>
+              <button class="secondary-button" type="button" (click)="retryDetails()">{{ 'Volver a intentar' | translate }}</button>
             </div>
           } @else {
-            <p role="status">Cargando cursos y calendario…</p>
+            <p role="status">{{ 'Cargando cursos y calendario…' | translate }}</p>
           }
         } @else {
-          <p>Configura las fechas de tu primer ciclo para ver y agregar evaluaciones y tareas.</p>
+          <p>{{ 'Configura las fechas de tu primer ciclo para ver y agregar evaluaciones y tareas.' | translate }}</p>
         }
       </section>
 
-      <aside class="cycle-sidebar" aria-label="Ciclos lectivos">
+      <aside class="cycle-sidebar" [attr.aria-label]="'Ciclos lectivos' | translate">
         <details class="card cycle-disclosure">
           <summary>
-            <h2 id="cycle-heading">{{ activeTerm() ? 'Ciclo activo' : 'Nuevo ciclo lectivo' }}</h2>
+            <h2 id="cycle-heading">{{ ((activeTerm() ? 'Ciclo activo' : 'Nuevo ciclo lectivo') | translate) }}</h2>
             <span class="disclosure-arrow" aria-hidden="true"></span>
           </summary>
           <form #editor class="cycle-form disclosure-content" [formGroup]="termForm" (ngSubmit)="saveTerm(editor)" novalidate>
             <div class="form-field">
-              <label for="term-name">Nombre del ciclo</label>
+              <label for="term-name">{{ 'Nombre del ciclo' | translate }}</label>
               <input id="term-name" formControlName="name" maxlength="120" required [readonly]="saving()" />
             </div>
             <div class="form-field">
-              <label for="term-start">Fecha de inicio</label>
+              <label for="term-start">{{ 'Fecha de inicio' | translate }}</label>
               <input id="term-start" type="date" formControlName="startDate" min="0001-01-01" max="9999-12-31" required [readonly]="saving()" />
             </div>
             <div class="form-field">
-              <label for="term-end">Fecha de fin</label>
+              <label for="term-end">{{ 'Fecha de fin' | translate }}</label>
               <input id="term-end" type="date" formControlName="endDate" min="0001-01-01" max="9999-12-31" required [readonly]="saving()" />
             </div>
-            @if (formError()) { <p class="form-error" role="alert">{{ formError() }}</p> }
+            @if (formError()) { <p class="form-error" role="alert">{{ (formError() | translate) }}</p> }
             <button class="primary-button" type="submit" [disabled]="saving() || (activeTerm() && termForm.pristine)">
-              {{ saving() ? 'Guardando…' : activeTerm() ? 'Guardar cambios' : 'Crear ciclo' }}
+              {{ ((saving() ? 'Guardando…' : activeTerm() ? 'Guardar cambios' : 'Crear ciclo') | translate) }}
             </button>
           </form>
         </details>
 
         <details #historyPanel class="card cycle-disclosure">
           <summary>
-            <h2 id="history-heading" #historyHeading tabindex="-1">Historial de ciclos</h2>
+            <h2 id="history-heading" #historyHeading tabindex="-1">{{ 'Historial de ciclos' | translate }}</h2>
             <span class="disclosure-arrow" aria-hidden="true"></span>
           </summary>
           <div class="disclosure-content">
@@ -115,35 +115,36 @@
                     <button class="history-term" type="button" [attr.aria-pressed]="selectedTerm()?.id === term.id"
                       (click)="showTerm(term.id)">
                       <strong>{{ term.name }}</strong>
-                      <span>{{ formatDate(term.startDate) }} al {{ formatDate(term.endDate) }}</span>
+                      <span>{{ '{part0} al {part1}' | translate: { part0: formatDate(term.startDate), part1: formatDate(term.endDate) } }}</span>
                     </button>
                     @if (selectedTerm()?.id === term.id) {
                       <button class="text-link" type="button" [disabled]="downloading() || saving()" (click)="downloadReport(term)">
-                        {{ downloading() ? 'Preparando PDF…' : 'Descargar PDF' }}
+                        {{ ((downloading() ? 'Preparando PDF…' : 'Descargar PDF') | translate) }}
                       </button>
                     }
                   </li>
                 }
               </ul>
             } @else {
-              <p>Aún no tienes ciclos archivados.</p>
+              <p>{{ 'Aún no tienes ciclos archivados.' | translate }}</p>
             }
           </div>
         </details>
       </aside>
     </div>
   }
+  <adne-focus-timer />
 </main>
 
 <dialog #archiveDialog class="archive-dialog" aria-labelledby="archive-heading" aria-describedby="archive-message"
   (cancel)="cancelArchive($event)">
-  <h2 id="archive-heading">¿Archivar el ciclo lectivo?</h2>
-  <p id="archive-message">Los cursos, evaluaciones y tareas de {{ activeTerm()?.name }} pasarán al historial de solo lectura.</p>
-  @if (archiveError()) { <p role="alert" class="form-error">{{ archiveError() }}</p> }
+  <h2 id="archive-heading">{{ '¿Archivar el ciclo lectivo?' | translate }}</h2>
+  <p id="archive-message">{{ 'Los cursos, evaluaciones y tareas de {part0} pasarán al historial de solo lectura.' | translate: { part0: activeTerm()?.name } }}</p>
+  @if (archiveError()) { <p role="alert" class="form-error">{{ (archiveError() | translate) }}</p> }
   <div class="button-group">
-    <button class="secondary-button" type="button" autofocus [disabled]="archiving()" (click)="cancelArchive()">Cancelar</button>
+    <button class="secondary-button" type="button" autofocus [disabled]="archiving()" (click)="cancelArchive()">{{ 'Cancelar' | translate }}</button>
     <button class="primary-button" type="button" [disabled]="archiving()" (click)="archiveTerm()">
-      {{ archiving() ? 'Archivando…' : 'Sí, archivar ciclo' }}
+      {{ ((archiving() ? 'Archivando…' : 'Sí, archivar ciclo') | translate) }}
     </button>
   </div>
 </dialog>

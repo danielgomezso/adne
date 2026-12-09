@@ -23,7 +23,7 @@
 }
 .schedule-actions { justify-content: space-between; margin-block: var(--space-4); }
 .schedule-card, .schedule-dialog {
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -59,7 +59,7 @@ tbody th { height: 2.5rem; font-weight: var(--font-weight-medium); background: v
 td { padding: var(--space-1); vertical-align: top; }
 .class-card, .color-sample, .color-swatch {
   border-radius: var(--radius-input);
-  border: 1px solid var(--color-teal-deep);
+  border: 1px solid var(--color-control-border);
   background: var(--class-background);
   color: var(--class-text);
 }
@@ -85,7 +85,7 @@ td { padding: var(--space-1); vertical-align: top; }
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-input);
   border: 1px solid var(--color-control-border);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-text);
   font-family: inherit;
 }

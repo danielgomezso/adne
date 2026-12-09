@@ -2,59 +2,59 @@
 
 <main class="schedule-main">
   <header class="page-heading">
-    <h1>Generador de horarios universitarios</h1>
-    <p class="ucr-note">Este formato de horario por bloques lectivos es recomendado para la Universidad de Costa Rica (UCR).</p>
+    <h1>{{ 'Generador de horarios universitarios' | translate }}</h1>
+    <p class="ucr-note">{{ 'Este formato de horario por bloques lectivos es recomendado para la Universidad de Costa Rica (UCR).' | translate }}</p>
   </header>
 
   @if (state() === 'loading') {
-    <p role="status">Cargando tu horario…</p>
+    <p role="status">{{ 'Cargando tu horario…' | translate }}</p>
   } @else if (state() === 'error') {
-    <p class="form-error" role="alert">No pudimos cargar tu horario.</p>
-    <button class="secondary-button" type="button" (click)="load()">Volver a intentar</button>
+    <p class="form-error" role="alert">{{ 'No pudimos cargar tu horario.' | translate }}</p>
+    <button class="secondary-button" type="button" (click)="load()">{{ 'Volver a intentar' | translate }}</button>
   } @else {
     <div class="schedule-actions">
-      <button class="primary-button" type="button" (click)="edit(editor)">Agregar clase</button>
+      <button class="primary-button" type="button" (click)="edit(editor)">{{ 'Agregar clase' | translate }}</button>
       <div class="downloads" [attr.aria-busy]="!!exporting()">
         <button class="secondary-button" type="button" (click)="download('png')" [disabled]="!!exporting()">
-          {{ exporting() === 'png' ? 'Preparando PNG…' : 'Descargar PNG' }}
+          {{ ((exporting() === 'png' ? 'Preparando PNG…' : 'Descargar PNG') | translate) }}
         </button>
         <button class="secondary-button" type="button" (click)="download('pdf')" [disabled]="!!exporting()">
-          {{ exporting() === 'pdf' ? 'Preparando PDF…' : 'Descargar PDF' }}
+          {{ ((exporting() === 'pdf' ? 'Preparando PDF…' : 'Descargar PDF') | translate) }}
         </button>
       </div>
     </div>
     @if (importFailure()) {
       <div class="import-notice">
-        <p class="form-error" role="alert">{{ importFailure() }}</p>
-        <button class="secondary-button" type="button" (click)="load()">Reintentar importación</button>
+        <p class="form-error" role="alert">{{ (importFailure() | translate) }}</p>
+        <button class="secondary-button" type="button" (click)="load()">{{ 'Reintentar importación' | translate }}</button>
       </div>
     }
-    @if (exportError()) { <p class="form-error" role="alert">{{ exportError() }}</p> }
-    <p class="sr-only" role="status">{{ announcement() }}</p>
+    @if (exportError()) { <p class="form-error" role="alert">{{ (exportError() | translate) }}</p> }
+    <p class="sr-only" role="status">{{ announcement() | translate }}</p>
 
     <section class="schedule-card" aria-labelledby="schedule-title">
       <header class="schedule-heading">
         <img src="assets/brand/adne-logotipo.png" alt="ADNE" width="1200" height="896">
         <div>
-          <h2 id="schedule-title">Horario semanal</h2>
+          <h2 id="schedule-title">{{ 'Horario semanal' | translate }}</h2>
           <dl class="student-details">
-            <div><dt>Nombre completo</dt><dd>{{ heading().fullName || '—' }}</dd></div>
-            <div><dt>Carné</dt><dd class="numeric">{{ heading().studentNumber || '—' }}</dd></div>
-            <div><dt>Carrera</dt><dd>{{ heading().degree || '—' }}</dd></div>
+            <div><dt>{{ 'Nombre completo' | translate }}</dt><dd>{{ heading().fullName || '—' }}</dd></div>
+            <div><dt>{{ 'Carné' | translate }}</dt><dd class="numeric">{{ heading().studentNumber || '—' }}</dd></div>
+            <div><dt>{{ 'Carrera' | translate }}</dt><dd>{{ heading().degree || '—' }}</dd></div>
           </dl>
         </div>
       </header>
 
       <details class="preview-editor">
-        <summary>Editar encabezado de la vista previa</summary>
+        <summary>{{ 'Editar encabezado de la vista previa' | translate }}</summary>
         <div class="heading-fields">
-          <label class="form-field">Nombre completo
+          <label class="form-field">{{ 'Nombre completo' | translate }}
             <input [(ngModel)]="fullName" maxlength="160">
           </label>
-          <label class="form-field">Carné
+          <label class="form-field">{{ 'Carné' | translate }}
             <input class="numeric" [(ngModel)]="studentNumber" maxlength="40">
           </label>
-          <label class="form-field">Carrera
+          <label class="form-field">{{ 'Carrera' | translate }}
             <input [ngModel]="degree() ?? degrees()[0]?.name ?? ''" (ngModelChange)="degree.set($event)"
               list="schedule-degrees" maxlength="160">
           </label>
@@ -62,15 +62,15 @@
             @for (item of degrees(); track item.id) { <option [value]="item.name"></option> }
           </datalist>
         </div>
-        @if (degreeFailure()) { <p role="status">{{ degreeFailure() }}</p> }
+        @if (degreeFailure()) { <p role="status">{{ (degreeFailure() | translate) }}</p> }
       </details>
 
       <div class="table-scroll" role="region" aria-labelledby="schedule-title" tabindex="0">
         <table>
           <thead>
             <tr>
-              <th scope="col">Hora</th>
-              @for (day of weekdays; track day) { <th scope="col">{{ day }}</th> }
+              <th scope="col">{{ 'Hora' | translate }}</th>
+              @for (day of weekdays; track day) { <th scope="col">{{ day | translate }}</th> }
             </tr>
           </thead>
           <tbody>
@@ -82,10 +82,10 @@
                     @if (entry) {
                       <button class="class-card" type="button" (click)="edit(editor, entry)"
                         [style.--class-background]="entry.color" [style.--class-text]="textColor(entry.color)"
-                        [attr.aria-label]="'Editar ' + entry.name + ', ' + weekdays[$index] + ', ' + row.hour">
+                        [attr.aria-label]="'Editar {name}, {day}, {time}' | translate: { name: entry.name, day: (weekdays[$index] | translate), time: row.hour }">
                         <strong>{{ entry.name }}</strong>
-                        @if (entry.code) { <span>Código: {{ entry.code }}</span> }
-                        @if (entry.room) { <span>Aula: {{ entry.room }}</span> }
+                        @if (entry.code) { <span>{{ 'Código: {part0}' | translate: { part0: entry.code } }}</span> }
+                        @if (entry.room) { <span>{{ 'Aula: {part0}' | translate: { part0: entry.room } }}</span> }
                       </button>
                     }
                   </td>
@@ -99,82 +99,82 @@
 
     <dialog #editor class="schedule-dialog" aria-labelledby="class-dialog-title" (cancel)="cancel($event)">
       <form (ngSubmit)="save(editor)" [attr.aria-busy]="saving()" novalidate>
-        <h2 id="class-dialog-title">{{ draft.id ? 'Editar clase' : 'Agregar clase' }}</h2>
+        <h2 id="class-dialog-title">{{ ((draft.id ? 'Editar clase' : 'Agregar clase') | translate) }}</h2>
         @if (courses().length) {
-          <label class="form-field">Curso activo de ADNE (opcional)
+          <label class="form-field">{{ 'Curso activo de ADNE (opcional)' | translate }}
             <select name="activeCourse" [ngModel]="selectedCourse" (ngModelChange)="pickCourse($event)">
-              <option value="">Escribir manualmente</option>
+              <option value="">{{ 'Escribir manualmente' | translate }}</option>
               @for (course of courses(); track course.id) {
                 <option [value]="course.id">{{ course.name }}{{ course.code ? ' (' + course.code + ')' : '' }}</option>
               }
             </select>
           </label>
         }
-        @if (lookupFailure()) { <p role="status">{{ lookupFailure() }}</p> }
-        <label class="form-field">Nombre del curso
+        @if (lookupFailure()) { <p role="status">{{ (lookupFailure() | translate) }}</p> }
+        <label class="form-field">{{ 'Nombre del curso' | translate }}
           <input name="courseName" [(ngModel)]="draft.name" maxlength="160" required autofocus>
         </label>
         <div class="field-grid">
-          <label class="form-field">Código del curso (opcional)
-            <input class="numeric" name="courseCode" [(ngModel)]="draft.code" placeholder="IF-4001" maxlength="40">
+          <label class="form-field">{{ 'Código del curso (opcional)' | translate }}
+            <input class="numeric" name="courseCode" [(ngModel)]="draft.code" [placeholder]="'IF-4001' | translate" maxlength="40">
           </label>
-          <label class="form-field">Aula o laboratorio (opcional)
-            <input name="room" [(ngModel)]="draft.room" placeholder="Lab 02" maxlength="80">
+          <label class="form-field">{{ 'Aula o laboratorio (opcional)' | translate }}
+            <input name="room" [(ngModel)]="draft.room" [placeholder]="'Lab 02' | translate" maxlength="80">
           </label>
         </div>
         <fieldset>
-          <legend>Días de la semana</legend>
+          <legend>{{ 'Días de la semana' | translate }}</legend>
           <div class="day-choices">
             @for (day of weekdays; track day) {
               <label>
                 <input #dayOption type="checkbox" [checked]="draft.days.includes($index)"
-                  (change)="toggleDay($index, dayOption.checked)"> {{ day }}
+                  (change)="toggleDay($index, dayOption.checked)"> {{ day | translate }}
               </label>
             }
           </div>
         </fieldset>
         <div class="field-grid">
-          <label class="form-field">Bloque inicial
+          <label class="form-field">{{ 'Bloque inicial' | translate }}
             <select class="numeric" name="start" [(ngModel)]="draft.start">
               @for (hour of hours; track hour) { <option [ngValue]="$index">{{ hour }}:00</option> }
             </select>
           </label>
-          <label class="form-field">Bloque final
+          <label class="form-field">{{ 'Bloque final' | translate }}
             <select class="numeric" name="end" [(ngModel)]="draft.end">
               @for (hour of hours; track hour) { <option [ngValue]="$index">{{ hour }}:50</option> }
             </select>
           </label>
         </div>
         <fieldset [disabled]="saving()">
-          <legend>Color de la clase</legend>
+          <legend>{{ 'Color de la clase' | translate }}</legend>
           <div class="color-picker">
-            <label class="form-field">Paleta
+            <label class="form-field">{{ 'Paleta' | translate }}
               <input #palette type="color" [value]="draft.color" (input)="setColor(palette.value)">
             </label>
-            <label class="form-field">Código HEX
+            <label class="form-field">{{ 'Código HEX' | translate }}
               <input class="numeric" #hex [value]="colorInput" (input)="setColor(hex.value)" maxlength="7"
                 spellcheck="false" autocomplete="off" [attr.aria-invalid]="colorInvalid">
             </label>
             <span class="color-sample" [style.--class-background]="draft.color"
-              [style.--class-text]="textColor(draft.color)">Vista previa</span>
+              [style.--class-text]="textColor(draft.color)">{{ 'Vista previa' | translate }}</span>
           </div>
-          <div class="color-suggestions" role="group" aria-label="Colores sugeridos">
+          <div class="color-suggestions" role="group" [attr.aria-label]="'Colores sugeridos' | translate">
             @for (color of colorChoices; track color.hex) {
               <button class="color-swatch" type="button" [style.--class-background]="color.hex"
-                [style.--class-text]="textColor(color.hex)" [attr.aria-label]="color.label"
+                [style.--class-text]="textColor(color.hex)" [attr.aria-label]="(color.label | translate)"
                 [attr.aria-pressed]="!colorInvalid && draft.color === color.hex" (click)="setColor(color.hex)">
                 @if (!colorInvalid && draft.color === color.hex) { <span aria-hidden="true">✓</span> }
               </button>
             }
           </div>
         </fieldset>
-        @if (formError()) { <p class="form-error" role="alert">{{ formError() }}</p> }
+        @if (formError()) { <p class="form-error" role="alert">{{ (formError() | translate) }}</p> }
         <div class="dialog-actions">
           @if (draft.id) {
-            <button class="remove-button text-link" type="button" [disabled]="saving()" (click)="remove(editor)">Eliminar clase</button>
+            <button class="remove-button text-link" type="button" [disabled]="saving()" (click)="remove(editor)">{{ 'Eliminar clase' | translate }}</button>
           }
-          <button class="secondary-button" type="button" [disabled]="saving()" (click)="editor.close()">Cancelar</button>
-          <button class="primary-button" type="submit" [disabled]="saving()">Guardar clase</button>
+          <button class="secondary-button" type="button" [disabled]="saving()" (click)="editor.close()">{{ 'Cancelar' | translate }}</button>
+          <button class="primary-button" type="submit" [disabled]="saving()">{{ 'Guardar clase' | translate }}</button>
         </div>
       </form>
     </dialog>

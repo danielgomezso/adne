@@ -38,10 +38,10 @@ h1 { color: var(--color-heading); font-size: clamp(2rem, 4vw, 3rem); line-height
 .grade-summary small { font-size: .9rem; letter-spacing: 0; font-weight: 400; }
 .demo-note { margin-top: 1.2rem; line-height: 1.5; }
 .profile-content { min-width: 0; display: grid; gap: 1rem; }
-.refresh-notice { padding: 1rem; border: 1px solid var(--color-control-border); border-radius: var(--radius-card); background: var(--color-white); font-size: var(--font-size-sm); }
+.refresh-notice { padding: 1rem; border: 1px solid var(--color-control-border); border-radius: var(--radius-card); background: var(--color-surface); font-size: var(--font-size-sm); }
 .refresh-notice button { margin-top: .5rem; }
 .editor-card, .danger-card, .load-panel {
-  background: var(--color-white); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+  background: var(--color-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
 }
 .editor-card, .danger-card, .load-panel { padding: clamp(1.2rem, 3vw, 2rem); }
 .card-heading { gap: .6rem; margin-bottom: 1.3rem; }
@@ -65,7 +65,7 @@ h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.025em; color: var(--
 .danger-card p { font-size: var(--font-size-sm); }
 .reset-dialog {
   position: fixed; inset: 0; margin: auto; padding: 1.7rem; width: min(31rem, calc(100% - 2rem));
-  max-height: calc(100dvh - 2rem); color: var(--color-text); background: var(--color-white);
+  max-height: calc(100dvh - 2rem); color: var(--color-text); background: var(--color-surface);
   border: 1px solid var(--color-border-subtle); border-radius: var(--radius-modal); box-shadow: var(--shadow-card);
 }
 .reset-dialog::backdrop { background: color-mix(in srgb, var(--color-teal-deep) 62%, transparent); }
@@ -74,7 +74,7 @@ h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.025em; color: var(--
 .dialog-actions { gap: .8rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1.5rem; }
 .confirm-button {
   padding: .7rem 1rem; min-height: 2.75rem; color: var(--color-white); background: var(--color-teal-deep);
-  font-weight: 500; border: 1px solid var(--color-teal-deep); border-radius: var(--radius-button); cursor: pointer;
+  font-weight: 500; border: 1px solid var(--color-control-border); border-radius: var(--radius-button); cursor: pointer;
 }
 .load-panel .secondary-button { margin-top: 1rem; }
 @media (max-width: 50rem) {

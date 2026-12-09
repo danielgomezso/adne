@@ -3,28 +3,28 @@
 <main class="careers">
   <header class="page-heading">
     <div>
-      <h1>Carreras y Plan de Estudios</h1>
-      <p>Gestiona tus carreras y consulta sus cursos por ciclo lectivo.</p>
+      <h1>{{ 'Carreras y Plan de Estudios' | translate }}</h1>
+      <p>{{ 'Gestiona tus carreras y consulta sus cursos por ciclo lectivo.' | translate }}</p>
     </div>
     @if (!loading() && !loadError()) {
-      <button #createTrigger class="primary-button" type="button" (click)="openEditor()">Nueva carrera</button>
+      <button #createTrigger class="primary-button" type="button" (click)="openEditor()">{{ 'Nueva carrera' | translate }}</button>
     }
   </header>
 
   @if (loading()) {
-    <p class="panel" role="status">Cargando tus carreras y cursos…</p>
+    <p class="panel" role="status">{{ 'Cargando tus carreras y cursos…' | translate }}</p>
   } @else if (loadError()) {
     <div class="panel load-error">
-      <p role="alert">{{ loadError() }}</p>
-      <button class="secondary-button" type="button" (click)="load()">Volver a intentar</button>
+      <p role="alert">{{ (loadError() | translate) }}</p>
+      <button class="secondary-button" type="button" (click)="load()">{{ 'Volver a intentar' | translate }}</button>
     </div>
   } @else {
-    <p class="notice" role="status">{{ notice() }}</p>
+    <p class="notice" role="status">{{ (notice() | translate) }}</p>
     @if (selectedDegree(); as degree) {
       @let groups = courseGroups();
       <div class="career-layout">
         <section class="panel directory" aria-labelledby="directory-heading">
-          <h2 id="directory-heading">Mis carreras</h2>
+          <h2 id="directory-heading">{{ 'Mis carreras' | translate }}</h2>
           <ul class="degree-list">
             @for (item of degreeList(); track item.id) {
               <li>
@@ -45,44 +45,44 @@
               <p>{{ degree.institution }}</p>
             </div>
             <div class="actions">
-              <button class="secondary-button" type="button" (click)="openEditor(degree)">Editar</button>
-              <button class="secondary-button" type="button" (click)="openDelete(degree)">Eliminar carrera</button>
+              <button class="secondary-button" type="button" (click)="openEditor(degree)">{{ 'Editar' | translate }}</button>
+              <button class="secondary-button" type="button" (click)="openDelete(degree)">{{ 'Eliminar carrera' | translate }}</button>
             </div>
           </header>
           @if (degree.notes) { <p class="degree-notes">{{ degree.notes }}</p> }
 
           <section class="study-plan" aria-labelledby="plan-heading">
-            <h3 id="plan-heading">Plan de estudios</h3>
+            <h3 id="plan-heading">{{ 'Plan de estudios' | translate }}</h3>
             @if (selectedPlan(); as plan) {
               <a class="text-link" [href]="plan.href" target="_blank" rel="noopener noreferrer">
-                Abrir plan de estudios <span aria-hidden="true">↗</span>
-                <span class="sr-only"> en una pestaña nueva</span>
+                {{ 'Abrir plan de estudios' | translate }} <span aria-hidden="true">↗</span>
+                <span class="sr-only"> {{ 'en una pestaña nueva' | translate }}</span>
               </a>
               <p class="field-note">{{ plan.hostname }}</p>
             } @else {
-              <p>Agrega el enlace del plan de estudios al editar la carrera.</p>
+              <p>{{ 'Agrega el enlace del plan de estudios al editar la carrera.' | translate }}</p>
             }
           </section>
 
           <div class="course-sections">
             <section class="course-section active-section" aria-labelledby="active-heading">
-              <h3 id="active-heading">Cursos del ciclo activo</h3>
+              <h3 id="active-heading">{{ 'Cursos del ciclo activo' | translate }}</h3>
               @if (groups.active; as active) {
                 <p class="term-name">{{ active.term.name }}</p>
                 @if (active.courses.length) {
                   <ng-container *ngTemplateOutlet="courseList; context: { $implicit: active.courses }" />
                 } @else {
-                  <p>Esta carrera no tiene cursos en el ciclo activo.</p>
+                  <p>{{ 'Esta carrera no tiene cursos en el ciclo activo.' | translate }}</p>
                 }
               } @else {
-                <p>Aún no hay un ciclo activo.</p>
+                <p>{{ 'Aún no hay un ciclo activo.' | translate }}</p>
               }
             </section>
 
             <section class="course-section history-section" aria-labelledby="archived-heading">
               <div class="history-heading">
-                <h3 id="archived-heading">Cursos de ciclos archivados</h3>
-                <span class="read-only">Solo lectura</span>
+                <h3 id="archived-heading">{{ 'Cursos de ciclos archivados' | translate }}</h3>
+                <span class="read-only">{{ 'Solo lectura' | translate }}</span>
               </div>
               @for (group of groups.archived; track group.term.id) {
                 <div class="term-group">
@@ -90,13 +90,13 @@
                   <ng-container *ngTemplateOutlet="courseList; context: { $implicit: group.courses }" />
                 </div>
               } @empty {
-                <p>Esta carrera aún no tiene cursos archivados.</p>
+                <p>{{ 'Esta carrera aún no tiene cursos archivados.' | translate }}</p>
               }
             </section>
 
             @if (groups.unknown.length) {
               <section class="course-section" aria-labelledby="unknown-heading">
-                <h3 id="unknown-heading">Cursos con ciclo sin identificar</h3>
+                <h3 id="unknown-heading">{{ 'Cursos con ciclo sin identificar' | translate }}</h3>
                 <ng-container *ngTemplateOutlet="courseList; context: { $implicit: groups.unknown }" />
               </section>
             }
@@ -105,11 +105,12 @@
       </div>
     } @else {
       <section class="panel empty-panel" aria-labelledby="empty-heading">
-        <h2 id="empty-heading">Aún no tienes carreras</h2>
-        <p>Crea tu primera carrera para guardar su plan de estudios y consultar los cursos vinculados.</p>
+        <h2 id="empty-heading">{{ 'Aún no tienes carreras' | translate }}</h2>
+        <p>{{ 'Crea tu primera carrera para guardar su plan de estudios y consultar los cursos vinculados.' | translate }}</p>
       </section>
     }
   }
+  <adne-important-documents />
 </main>
 
 <ng-template #courseList let-courses>
@@ -124,48 +125,48 @@
 </ng-template>
 
 <dialog #editor class="career-dialog" aria-labelledby="editor-heading" (cancel)="closeEditor($event)">
-  <h2 id="editor-heading">{{ editing() ? 'Editar carrera' : 'Nueva carrera' }}</h2>
+  <h2 id="editor-heading">{{ ((editing() ? 'Editar carrera' : 'Nueva carrera') | translate) }}</h2>
   <form #degreeForm class="form-stack" [formGroup]="form" (ngSubmit)="save(degreeForm)" novalidate>
     <div class="field-grid">
       <div class="form-field">
-        <label for="degree-name">Nombre de la carrera</label>
+        <label for="degree-name">{{ 'Nombre de la carrera' | translate }}</label>
         <input id="degree-name" formControlName="name" maxlength="160" required autofocus
           [readonly]="saving()" [attr.aria-invalid]="invalid('name')"
           [attr.aria-describedby]="invalid('name') ? 'name-error' : null">
-        @if (invalid('name')) { <span id="name-error" class="form-error">Ingresa un nombre de hasta 160 caracteres.</span> }
+        @if (invalid('name')) { <span id="name-error" class="form-error">{{ 'Ingresa un nombre de hasta 160 caracteres.' | translate }}</span> }
       </div>
       <div class="form-field">
-        <label for="degree-institution">Institución o sede</label>
+        <label for="degree-institution">{{ 'Institución o sede' | translate }}</label>
         <input id="degree-institution" formControlName="institution" maxlength="160" required
           [readonly]="saving()" [attr.aria-invalid]="invalid('institution')"
           [attr.aria-describedby]="invalid('institution') ? 'institution-error' : null">
         @if (invalid('institution')) {
-          <span id="institution-error" class="form-error">Ingresa una institución o sede de hasta 160 caracteres.</span>
+          <span id="institution-error" class="form-error">{{ 'Ingresa una institución o sede de hasta 160 caracteres.' | translate }}</span>
         }
       </div>
     </div>
     <div class="form-field">
-      <label for="degree-plan">Enlace al plan de estudios <span class="field-note">(opcional)</span></label>
+      <label for="degree-plan">{{ 'Enlace al plan de estudios' | translate }} <span class="field-note">{{ '(opcional)' | translate }}</span></label>
       <input id="degree-plan" type="url" formControlName="studyPlanUrl" maxlength="2048" autocomplete="off"
         [readonly]="saving()" [attr.aria-invalid]="invalid('studyPlanUrl')"
         [attr.aria-describedby]="invalid('studyPlanUrl') ? 'plan-help plan-error' : 'plan-help'">
-      <span id="plan-help" class="field-note">Usa una URL completa con el protocolo HTTPS o HTTP.</span>
+      <span id="plan-help" class="field-note">{{ 'Usa una URL completa con el protocolo HTTPS o HTTP.' | translate }}</span>
       @if (invalid('studyPlanUrl')) {
-        <span id="plan-error" class="form-error">Ingresa una URL válida de hasta 2048 caracteres y sin credenciales.</span>
+        <span id="plan-error" class="form-error">{{ 'Ingresa una URL válida de hasta 2048 caracteres y sin credenciales.' | translate }}</span>
       }
     </div>
     <div class="form-field">
-      <label for="degree-notes">Descripción o notas <span class="field-note">(opcional)</span></label>
+      <label for="degree-notes">{{ 'Descripción o notas' | translate }} <span class="field-note">{{ '(opcional)' | translate }}</span></label>
       <textarea id="degree-notes" formControlName="notes" rows="4" maxlength="2000"
         [readonly]="saving()" [attr.aria-invalid]="invalid('notes')"
         [attr.aria-describedby]="invalid('notes') ? 'notes-error' : null"></textarea>
-      @if (invalid('notes')) { <span id="notes-error" class="form-error">Usa hasta 2000 caracteres.</span> }
+      @if (invalid('notes')) { <span id="notes-error" class="form-error">{{ 'Usa hasta 2000 caracteres.' | translate }}</span> }
     </div>
-    @if (editorError()) { <p class="form-error" role="alert">{{ editorError() }}</p> }
+    @if (editorError()) { <p class="form-error" role="alert">{{ (editorError() | translate) }}</p> }
     <div class="actions dialog-actions">
-      <button class="secondary-button" type="button" [disabled]="saving()" (click)="closeEditor()">Cancelar</button>
+      <button class="secondary-button" type="button" [disabled]="saving()" (click)="closeEditor()">{{ 'Cancelar' | translate }}</button>
       <button class="primary-button" type="submit" [disabled]="saving()">
-        {{ saving() ? 'Guardando…' : editing() ? 'Guardar cambios' : 'Crear carrera' }}
+        {{ ((saving() ? 'Guardando…' : editing() ? 'Guardar cambios' : 'Crear carrera') | translate) }}
       </button>
     </div>
   </form>
@@ -173,13 +174,13 @@
 
 <dialog #deleteDialog class="career-dialog delete-dialog" role="alertdialog" aria-labelledby="delete-heading" aria-describedby="delete-description"
   (cancel)="closeDelete($event)">
-  <h2 id="delete-heading">¿Eliminar la carrera?</h2>
-  <p id="delete-description">Se eliminará <strong>{{ pendingDeletion()?.name }}</strong> y todos sus cursos, incluidos los archivados, junto con sus rubros, evaluaciones y calificaciones. Esta acción es permanente.</p>
-  @if (deleteError()) { <p class="form-error" role="alert">{{ deleteError() }}</p> }
+  <h2 id="delete-heading">{{ '¿Eliminar la carrera?' | translate }}</h2>
+  <p id="delete-description">{{ 'Se eliminará' | translate }} <strong>{{ pendingDeletion()?.name }}</strong> {{ 'y todos sus cursos, incluidos los archivados, junto con sus rubros, evaluaciones y calificaciones. Esta acción es permanente.' | translate }}</p>
+  @if (deleteError()) { <p class="form-error" role="alert">{{ (deleteError() | translate) }}</p> }
   <div class="actions dialog-actions">
-    <button class="secondary-button" type="button" autofocus [disabled]="deleting()" (click)="closeDelete()">Cancelar</button>
+    <button class="secondary-button" type="button" autofocus [disabled]="deleting()" (click)="closeDelete()">{{ 'Cancelar' | translate }}</button>
     <button class="primary-button" type="button" [disabled]="deleting()" (click)="confirmDelete()">
-      {{ deleting() ? 'Eliminando…' : 'Sí, eliminar carrera' }}
+      {{ ((deleting() ? 'Eliminando…' : 'Sí, eliminar carrera') | translate) }}
     </button>
   </div>
 </dialog>

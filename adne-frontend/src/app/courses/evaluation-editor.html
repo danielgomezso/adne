@@ -1,5 +1,5 @@
 <dialog #dialog class="editor" aria-labelledby="evaluation-editor-title" (cancel)="close(dialog, $event)">
-  <h2 id="evaluation-editor-title">{{ context()?.evaluation ? 'Editar evaluación' : 'Nueva evaluación' }}</h2>
+  <h2 id="evaluation-editor-title">{{ ((context()?.evaluation ? 'Editar evaluación' : 'Nueva evaluación') | translate) }}</h2>
   <p class="editor-context">{{ context()?.category?.name ?? context()?.term?.name }}</p>
 
   <form [formGroup]="form" (ngSubmit)="save()" class="form-stack" novalidate>
@@ -7,70 +7,70 @@
       @if (context()?.courses; as courses) {
         <div class="field-grid">
           <div class="form-field">
-            <label for="evaluation-course">Curso</label>
+            <label for="evaluation-course">{{ 'Curso' | translate }}</label>
             <select #course id="evaluation-course" required [value]="courseId()"
               [attr.aria-invalid]="submitted() && !courseId()" (change)="selectCourse(course.value)">
-              <option value="">Selecciona un curso</option>
+              <option value="">{{ 'Selecciona un curso' | translate }}</option>
               @for (item of courses; track item.id) {
                 <option [value]="item.id">{{ item.name }}{{ item.code ? ' · ' + item.code : '' }}</option>
               }
             </select>
-            @if (submitted() && !courseId()) { <p class="field-note">Selecciona el curso de la evaluación.</p> }
+            @if (submitted() && !courseId()) { <p class="field-note">{{ 'Selecciona el curso de la evaluación.' | translate }}</p> }
           </div>
           <div class="form-field">
-            <label for="evaluation-category">Rubro</label>
+            <label for="evaluation-category">{{ 'Rubro' | translate }}</label>
             <select #rubric id="evaluation-category" required [value]="categoryId()"
               [disabled]="!categories().length" [attr.aria-invalid]="submitted() && categories().length > 0 && !categoryId()"
               (change)="categoryId.set(rubric.value)">
-              <option value="">Selecciona un rubro</option>
+              <option value="">{{ 'Selecciona un rubro' | translate }}</option>
               @for (item of categories(); track item.id) {
                 <option [value]="item.id">{{ item.name }}</option>
               }
             </select>
             @if (loadingCategories()) {
-              <p class="field-note" role="status">Cargando rubros…</p>
+              <p class="field-note" role="status">{{ 'Cargando rubros…' | translate }}</p>
             } @else if (categoryError()) {
-              <p class="field-note" role="alert">{{ categoryError() }}</p>
-              <button class="text-link field-note" type="button" (click)="selectCourse(courseId())">Volver a intentar</button>
+              <p class="field-note" role="alert">{{ (categoryError() | translate) }}</p>
+              <button class="text-link field-note" type="button" (click)="selectCourse(courseId())">{{ 'Volver a intentar' | translate }}</button>
             } @else if (courseId() && !categories().length) {
-              <p class="field-note">Configura un rubro en Cursos para registrar la evaluación.</p>
+              <p class="field-note">{{ 'Configura un rubro en Cursos para registrar la evaluación.' | translate }}</p>
             } @else if (submitted() && categories().length && !categoryId()) {
-              <p class="field-note">Selecciona el rubro de la evaluación.</p>
+              <p class="field-note">{{ 'Selecciona el rubro de la evaluación.' | translate }}</p>
             }
           </div>
         </div>
       }
       <div class="form-field">
-        <label for="evaluation-title">Nombre de la evaluación</label>
+        <label for="evaluation-title">{{ 'Nombre de la evaluación' | translate }}</label>
         <input id="evaluation-title" formControlName="title" maxlength="160" required autofocus
           [attr.aria-invalid]="submitted() && form.controls.title.invalid">
-        @if (submitted() && form.controls.title.invalid) { <p class="field-note">Ingresa el nombre de la evaluación.</p> }
+        @if (submitted() && form.controls.title.invalid) { <p class="field-note">{{ 'Ingresa el nombre de la evaluación.' | translate }}</p> }
       </div>
       <div class="field-grid">
         <div class="form-field">
-          <label for="evaluation-date">Fecha</label>
+          <label for="evaluation-date">{{ 'Fecha' | translate }}</label>
           <input id="evaluation-date" type="date" formControlName="dueDate" required
             [min]="context()?.term?.startDate ?? ''" [max]="context()?.term?.endDate ?? ''"
             [attr.aria-invalid]="submitted() && dateInvalid()">
-          @if (submitted() && dateInvalid()) { <p class="field-note">Ingresa una fecha dentro del ciclo lectivo.</p> }
+          @if (submitted() && dateInvalid()) { <p class="field-note">{{ 'Ingresa una fecha dentro del ciclo lectivo.' | translate }}</p> }
         </div>
         <div class="form-field">
-          <label for="evaluation-total">Puntos posibles</label>
+          <label for="evaluation-total">{{ 'Puntos posibles' | translate }}</label>
           <input id="evaluation-total" type="number" formControlName="totalPoints" min="0.01" max="99999999.99" step="0.01" required
             [attr.aria-invalid]="submitted() && form.controls.totalPoints.invalid">
           @if (submitted() && form.controls.totalPoints.invalid) {
-            <p class="field-note">Ingresa un total mayor que cero con hasta dos decimales.</p>
+            <p class="field-note">{{ 'Ingresa un total mayor que cero con hasta dos decimales.' | translate }}</p>
           }
         </div>
       </div>
 
       <section class="score-fields" aria-labelledby="score-heading">
-        <h3 id="score-heading">Resultado</h3>
-        <p id="score-help" class="field-note">Completa una escala y las demás se convierten automáticamente. Déjala vacía si falta calificar.</p>
+        <h3 id="score-heading">{{ 'Resultado' | translate }}</h3>
+        <p id="score-help" class="field-note">{{ 'Completa una escala y las demás se convierten automáticamente. Déjala vacía si falta calificar.' | translate }}</p>
         <div class="score-grid">
           @for (scale of scales; track scale.value) {
             <div class="form-field">
-              <label [for]="'evaluation-score-' + scale.value">{{ scale.value === 'points' ? 'Puntos obtenidos' : scale.label }}</label>
+              <label [for]="'evaluation-score-' + scale.value">{{ ((scale.value === 'points' ? 'Puntos obtenidos' : scale.label) | translate) }}</label>
               <input #result [id]="'evaluation-score-' + scale.value" type="number" min="0" step="0.01"
                 [value]="scoreFor(scale.value)" [max]="scale.value === 'points' ? (form.controls.totalPoints.value ?? 99999999.99) : 100"
                 [attr.aria-invalid]="scale.value === score().scale && !!scoreError()"
@@ -79,26 +79,26 @@
             </div>
           }
         </div>
-        @if (scoreError()) { <p id="score-error" class="form-error" role="alert">{{ scoreError() }}</p> }
+        @if (scoreError()) { <p id="score-error" class="form-error" role="alert">{{ (scoreError() | translate) }}</p> }
       </section>
     </fieldset>
 
-    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+    @if (error()) { <p class="form-error" role="alert">{{ (error() | translate) }}</p> }
     <div class="editor-actions">
-      <button class="secondary-button" type="button" [disabled]="pending()" (click)="close(dialog)">Cancelar</button>
-      <button class="primary-button" type="submit" [disabled]="pending()">{{ pending() ? 'Guardando…' : 'Guardar evaluación' }}</button>
+      <button class="secondary-button" type="button" [disabled]="pending()" (click)="close(dialog)">{{ 'Cancelar' | translate }}</button>
+      <button class="primary-button" type="submit" [disabled]="pending()">{{ ((pending() ? 'Guardando…' : 'Guardar evaluación') | translate) }}</button>
     </div>
   </form>
 </dialog>
 
 <dialog #deletion class="editor delete-editor" aria-labelledby="evaluation-delete-title" (cancel)="close(deletion, $event)">
-  <h2 id="evaluation-delete-title">¿Eliminar la evaluación?</h2>
-  <p class="editor-context">Se eliminará {{ context()?.evaluation?.title }} y su resultado.</p>
-  @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+  <h2 id="evaluation-delete-title">{{ '¿Eliminar la evaluación?' | translate }}</h2>
+  <p class="editor-context">{{ 'Se eliminará {part0} y su resultado.' | translate: { part0: context()?.evaluation?.title } }}</p>
+  @if (error()) { <p class="form-error" role="alert">{{ (error() | translate) }}</p> }
   <div class="editor-actions">
-    <button class="secondary-button" type="button" autofocus [disabled]="pending()" (click)="close(deletion)">Cancelar</button>
+    <button class="secondary-button" type="button" autofocus [disabled]="pending()" (click)="close(deletion)">{{ 'Cancelar' | translate }}</button>
     <button class="primary-button" type="button" [disabled]="pending()" (click)="confirmDelete()">
-      {{ pending() ? 'Eliminando…' : 'Sí, eliminar evaluación' }}
+      {{ ((pending() ? 'Eliminando…' : 'Sí, eliminar evaluación') | translate) }}
     </button>
   </div>
 </dialog>

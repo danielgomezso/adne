@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import { AppPreferences } from '../core/preferences';
+import { TranslatePipe, Translator } from '../core/translate';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import type { CalendarEntry, CalendarTask, Term } from '../core/academic.service';
 import { calendarDate, formatDay, formatMonth, formatPoints } from '../core/academic-dates';
 import { costaRicaHolidays } from '../core/costa-rica-holidays';
@@ -17,6 +19,7 @@ const firstMonth = '0001-01-01';
 const lastMonth = '9999-12-01';
 
 @Component({
+  imports: [TranslatePipe],
   selector: 'adne-academic-calendar',
   templateUrl: './academic-calendar.html',
   styleUrl: './academic-calendar.css',
@@ -31,9 +34,20 @@ export class AcademicCalendar {
   readonly addEvaluation = output<string>();
   readonly addTask = output<string>();
 
-  protected readonly weekdays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-  protected readonly formatDay = formatDay;
-  protected readonly formatPoints = formatPoints;
+  protected readonly weekdays = computed(() => {
+    const locale = this.preferences.locale();
+    const full = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+    const short = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+    return Array.from({ length: 7 }, (_, index) => {
+      const day = new Date(Date.UTC(2025, 0, 6 + index));
+      return { name: full.format(day), short: short.format(day) };
+    });
+  });
+  private readonly preferences = inject(AppPreferences);
+  private readonly translator = inject(Translator);
+  protected readonly formatDay = (key: string) => formatDay(key, this.preferences.locale());
+  protected readonly formatPoints = (earned: number | null, total: number) =>
+    formatPoints(earned, total, this.preferences.locale(), this.translator.text('Pendiente de calificar'));
   private readonly selection = linkedSignal({
     source: this.term,
     computation: (term, previous): { month: string; day: string | null } => {
@@ -45,7 +59,7 @@ export class AcademicCalendar {
   });
   protected readonly month = computed(() => this.selection().month);
   protected readonly selectedDay = computed(() => this.selection().day);
-  protected readonly monthLabel = computed(() => formatMonth(this.month()));
+  protected readonly monthLabel = computed(() => formatMonth(this.month(), this.preferences.locale()));
   private readonly year = computed(() => this.month().slice(0, 4));
   private readonly holidays = computed(() => costaRicaHolidays(this.year()));
   protected readonly selectedHolidays = computed(() => this.holidays().get(this.selectedDay() ?? '') ?? []);
@@ -83,11 +97,11 @@ export class AcademicCalendar {
       const taskCount = entries.length - evaluationCount;
       const holidayNames = holidays.get(key);
       const inTerm = key >= startDate && key <= endDate;
-      const label = [formatDay(key)];
-      if (inTerm) label.push('dentro del periodo lectivo');
-      if (holidayNames) label.push(...holidayNames.map(name => `feriado: ${name}`));
-      if (evaluationCount) label.push(`${evaluationCount} ${evaluationCount === 1 ? 'evaluación' : 'evaluaciones'}`);
-      if (taskCount) label.push(`${taskCount} ${taskCount === 1 ? 'tarea no evaluada' : 'tareas no evaluadas'}`);
+      const label = [this.formatDay(key)];
+      if (inTerm) label.push(this.translator.text('dentro del periodo lectivo'));
+      if (holidayNames) label.push(...holidayNames.map(name => this.translator.text('feriado: {name}', { name: this.translator.text(name) })));
+      if (evaluationCount) label.push(this.translator.text(evaluationCount === 1 ? '{count} evaluación' : '{count} evaluaciones', { count: evaluationCount }));
+      if (taskCount) label.push(this.translator.text(taskCount === 1 ? '{count} tarea no evaluada' : '{count} tareas no evaluadas', { count: taskCount }));
       days.push({
         key,
         number: date.getUTCDate(),

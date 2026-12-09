@@ -1,0 +1,28 @@
+:host { display: block; margin-block-start: var(--space-8); }
+.focus-card {
+  display: grid;
+  grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 5vw, 3rem);
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.clock { display: grid; place-items: center; border-radius: 50%; background: var(--color-teal-deep); color: var(--color-white); }
+.clock > * { grid-area: 1 / 1; }
+.clock svg { width: 100%; transform: rotate(-90deg); fill: none; stroke-width: 5; }
+.track { stroke: color-mix(in srgb, var(--color-teal-mid) 28%, var(--color-teal-deep)); }
+.progress { stroke: var(--color-cyan-bright); stroke-linecap: round; transition: stroke-dashoffset .3s linear; }
+.clock-face { display: grid; text-align: center; padding-inline: 1.2rem; }
+.clock-face [role="timer"] { font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 700; font-variant-numeric: var(--font-numeric); }
+.clock-face [role="status"] { font-size: .8rem; }
+.focus-controls { display: grid; gap: .8rem; }
+h2 { font-size: clamp(1.3rem, 4vw, 1.65rem); font-weight: 700; }
+.round { font-variant-numeric: var(--font-numeric); }
+.custom-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .7rem; }
+.focus-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+@media (max-width: 40rem) {
+  .focus-card { grid-template-columns: minmax(0, 1fr); }
+  .clock { width: min(100%, 10rem); justify-self: center; }
+}
