@@ -9,7 +9,7 @@
   @if (state() === 'loading') {
     <p role="status">Cargando tu horario…</p>
   } @else if (state() === 'error') {
-    <p class="form-error" role="alert">No pudimos cargar tu perfil.</p>
+    <p class="form-error" role="alert">No pudimos cargar tu horario.</p>
     <button class="secondary-button" type="button" (click)="load()">Volver a intentar</button>
   } @else {
     <div class="schedule-actions">
@@ -23,7 +23,12 @@
         </button>
       </div>
     </div>
-    @if (storageFailure()) { <p class="form-error" role="alert">{{ storageFailure() }}</p> }
+    @if (importFailure()) {
+      <div class="import-notice">
+        <p class="form-error" role="alert">{{ importFailure() }}</p>
+        <button class="secondary-button" type="button" (click)="load()">Reintentar importación</button>
+      </div>
+    }
     @if (exportError()) { <p class="form-error" role="alert">{{ exportError() }}</p> }
     <p class="sr-only" role="status">{{ announcement() }}</p>
 
@@ -76,8 +81,7 @@
                   <td>
                     @if (entry) {
                       <button class="class-card" type="button" (click)="edit(editor, entry)"
-                        [style.--class-background]="'var(' + colors[entry.color].background + ')'"
-                        [style.--class-accent]="'var(' + colors[entry.color].accent + ')'"
+                        [style.--class-background]="entry.color" [style.--class-text]="textColor(entry.color)"
                         [attr.aria-label]="'Editar ' + entry.name + ', ' + weekdays[$index] + ', ' + row.hour">
                         <strong>{{ entry.name }}</strong>
                         @if (entry.code) { <span>Código: {{ entry.code }}</span> }
@@ -93,8 +97,8 @@
       </div>
     </section>
 
-    <dialog #editor class="schedule-dialog" aria-labelledby="class-dialog-title">
-      <form (ngSubmit)="save(editor)" novalidate>
+    <dialog #editor class="schedule-dialog" aria-labelledby="class-dialog-title" (cancel)="cancel($event)">
+      <form (ngSubmit)="save(editor)" [attr.aria-busy]="saving()" novalidate>
         <h2 id="class-dialog-title">{{ draft.id ? 'Editar clase' : 'Agregar clase' }}</h2>
         @if (courses().length) {
           <label class="form-field">Curso activo de ADNE (opcional)
@@ -141,23 +145,36 @@
             </select>
           </label>
         </div>
-        <label class="form-field">Color de la tarjeta
-          <span class="color-picker">
-            <select name="color" [(ngModel)]="draft.color">
-              @for (color of colorChoices; track color) { <option [value]="color">{{ colors[color].label }}</option> }
-            </select>
-            <span class="color-sample" aria-hidden="true"
-              [style.--class-background]="'var(' + colors[draft.color].background + ')'"
-              [style.--class-accent]="'var(' + colors[draft.color].accent + ')'"></span>
-          </span>
-        </label>
-        @if (formError() || storageFailure()) { <p class="form-error" role="alert">{{ formError() || storageFailure() }}</p> }
+        <fieldset [disabled]="saving()">
+          <legend>Color de la clase</legend>
+          <div class="color-picker">
+            <label class="form-field">Paleta
+              <input #palette type="color" [value]="draft.color" (input)="setColor(palette.value)">
+            </label>
+            <label class="form-field">Código HEX
+              <input class="numeric" #hex [value]="colorInput" (input)="setColor(hex.value)" maxlength="7"
+                spellcheck="false" autocomplete="off" [attr.aria-invalid]="colorInvalid">
+            </label>
+            <span class="color-sample" [style.--class-background]="draft.color"
+              [style.--class-text]="textColor(draft.color)">Vista previa</span>
+          </div>
+          <div class="color-suggestions" role="group" aria-label="Colores sugeridos">
+            @for (color of colorChoices; track color.hex) {
+              <button class="color-swatch" type="button" [style.--class-background]="color.hex"
+                [style.--class-text]="textColor(color.hex)" [attr.aria-label]="color.label"
+                [attr.aria-pressed]="!colorInvalid && draft.color === color.hex" (click)="setColor(color.hex)">
+                @if (!colorInvalid && draft.color === color.hex) { <span aria-hidden="true">✓</span> }
+              </button>
+            }
+          </div>
+        </fieldset>
+        @if (formError()) { <p class="form-error" role="alert">{{ formError() }}</p> }
         <div class="dialog-actions">
           @if (draft.id) {
-            <button class="remove-button text-link" type="button" (click)="remove(editor)">Eliminar clase</button>
+            <button class="remove-button text-link" type="button" [disabled]="saving()" (click)="remove(editor)">Eliminar clase</button>
           }
-          <button class="secondary-button" type="button" (click)="editor.close()">Cancelar</button>
-          <button class="primary-button" type="submit">Guardar clase</button>
+          <button class="secondary-button" type="button" [disabled]="saving()" (click)="editor.close()">Cancelar</button>
+          <button class="primary-button" type="submit" [disabled]="saving()">Guardar clase</button>
         </div>
       </form>
     </dialog>

@@ -1,4 +1,4 @@
-import { scheduleColors, weekdays, type ScheduleClass, type ScheduleHeading, type scheduleRows } from './schedule-model';
+import { scheduleTextColor, weekdays, type ScheduleClass, type ScheduleHeading, type scheduleRows } from './schedule-model';
 
 type Rows = ReturnType<typeof scheduleRows>;
 type TextLine = { text: string; weight: number; size: number };
@@ -83,7 +83,7 @@ async function renderSchedule(heading: ScheduleHeading, rows: Rows): Promise<HTM
         ];
         classLines.set(entry, lines);
       }
-      return { lines, colors: scheduleColors[entry.color] };
+      return { lines, background: entry.color, foreground: scheduleTextColor(entry.color) };
     });
     const height = Math.max(rowMinimum, ...cells.map(cell => cell ? 16 + lineHeight * cell.lines.length : 0));
     return { hour: row.hour, cells, height };
@@ -131,13 +131,12 @@ async function renderSchedule(heading: ScheduleHeading, rows: Rows): Promise<HTM
       const cardHeight = 8 + lineHeight * cell.lines.length;
       context.beginPath();
       context.roundRect(x + 4, y + 4, dayWidth - 8, cardHeight, 8);
-      context.fillStyle = token(cell.colors.background);
+      context.fillStyle = cell.background;
       context.fill();
       context.strokeStyle = deep;
       context.stroke();
-      rectangle(x + 9, y + 9, 4, cardHeight - 10, token(cell.colors.accent));
       cell.lines.forEach((line, lineIndex) =>
-        write(line.text, x + 18, y + 18 + lineIndex * lineHeight, line.size, line.weight));
+        write(line.text, x + 16, y + 18 + lineIndex * lineHeight, line.size, line.weight, cell.foreground));
     });
     rectangle(margin + gridWidth - 1, y, 1, row.height, border);
     y += row.height;

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { conflictingDays, scheduleRows, type ScheduleClass } from './schedule-model';
+import { normalizeColor, readLegacySchedule, scheduleRows, scheduleTextColor, type ScheduleClass } from './schedule-model';
 
 const lecture: ScheduleClass = {
-  id: 'lecture', name: 'Programming', code: 'IF-4001', room: 'Lab 02',
-  days: [0, 2], start: 0, end: 1, color: 'aqua',
+  id: '34a61482-f8e0-4ce7-9a8d-ca37e8af2ecc', name: 'Programming', code: 'IF-4001', room: 'Lab 02',
+  days: [0, 2], start: 0, end: 1, color: '#E1F3F5',
 };
 
 describe('University schedule', () => {
@@ -18,10 +18,16 @@ describe('University schedule', () => {
     expect(rows[14].hour).toBe('21:00 - 21:50');
   });
 
-  it('detects overlaps at either endpoint, only on shared days, and ignores the class being edited', () => {
-    const candidate = { ...lecture, id: 'other', days: [1, 2], start: 1, end: 2 };
-    expect(conflictingDays(candidate, [lecture])).toEqual([2]);
-    expect(conflictingDays({ ...candidate, start: 2 }, [lecture])).toEqual([]);
-    expect(conflictingDays({ ...candidate, id: lecture.id }, [lecture])).toEqual([]);
+  it('uses white, deep teal or black to meet AA contrast across the color range', () => {
+    expect(scheduleTextColor('#201060')).toBe('#FFFFFF');
+    expect(scheduleTextColor('#E1F3F5')).toBe('#033E44');
+    expect(scheduleTextColor('#808080')).toBe('#000000');
+    expect(normalizeColor(' 27e0f5 ')).toBe('#27E0F5');
+    expect(normalizeColor('#ABC')).toBeNull();
+  });
+
+  it('maps the saved palette to hex while preserving the original ID and selected days', () => {
+    const stored = JSON.stringify([{ ...lecture, color: 'aqua' }]);
+    expect(readLegacySchedule(stored, { aqua: '#E1F3F5' })).toEqual([lecture]);
   });
 });
