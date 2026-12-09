@@ -81,6 +81,10 @@
         </div>
         @if (scoreError()) { <p id="score-error" class="form-error" role="alert">{{ (scoreError() | translate) }}</p> }
       </section>
+      <div class="form-field">
+        <label for="evaluation-notes">{{ 'Assessment notes / instructions' | translate }}</label>
+        <textarea id="evaluation-notes" formControlName="notes" rows="3" maxlength="1000"></textarea>
+      </div>
     </fieldset>
 
     @if (error()) { <p class="form-error" role="alert">{{ (error() | translate) }}</p> }

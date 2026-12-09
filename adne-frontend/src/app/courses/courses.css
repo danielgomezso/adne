@@ -136,3 +136,5 @@ h4, strong { font-weight: var(--font-weight-semibold); }
 @media (max-width: 20rem) {
   .metrics { grid-template-columns: minmax(0, 1fr); }
 }
+
+.evaluation-notes { margin-top: var(--space-2); white-space: pre-wrap; overflow-wrap: anywhere; }

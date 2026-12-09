@@ -142,6 +142,9 @@
                           <div class="evaluation-name">
                             <strong>{{ evaluation.title }}</strong>
                             <time [attr.datetime]="evaluation.dueDate">{{ formatDate(evaluation.dueDate) }}</time>
+                            @if (evaluation.notes; as notes) {
+                              <p class="evaluation-notes">{{ notes }}</p>
+                            }
                           </div>
                           <p class="evaluation-result">{{ formatResult(evaluation, scale()) }}</p>
                           @if (term && !term.archived) {

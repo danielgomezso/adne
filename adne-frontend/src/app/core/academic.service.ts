@@ -23,6 +23,7 @@ export interface CalendarEntry {
   dueDate: string;
   totalPoints: number;
   earnedPoints: number | null;
+  notes?: string | null;
 }
 
 export interface CalendarTaskInput {

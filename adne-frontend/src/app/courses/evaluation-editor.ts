@@ -44,6 +44,7 @@ export class EvaluationEditor {
   protected readonly form = inject(NonNullableFormBuilder).group({
     title: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(160)]],
     dueDate: ['', [Validators.required, Validators.pattern(/^(?!0000)\d{4}-\d{2}-\d{2}$/)]],
+    notes: ['', Validators.maxLength(1000)],
     totalPoints: new FormControl<number | null>(null, [
       Validators.required, Validators.min(.01), Validators.max(99_999_999.99), Validators.pattern(scorePattern),
     ]),
@@ -76,6 +77,7 @@ export class EvaluationEditor {
     const { evaluation } = context;
     this.form.reset({
       title: evaluation?.title ?? '',
+      notes: evaluation?.notes ?? '',
       dueDate: evaluation?.dueDate ?? dueDate,
       totalPoints: evaluation?.totalPoints ?? null,
     });
@@ -142,10 +144,10 @@ export class EvaluationEditor {
     const category = context.category ?? this.categories().find(item => item.id === this.categoryId());
     if (!category || this.form.invalid || this.dateInvalid() || this.scoreError()) return;
 
-    const { title, dueDate, totalPoints } = this.form.getRawValue();
+    const { title, dueDate, totalPoints, notes } = this.form.getRawValue();
     const score = this.score();
     const input: EvaluationInput = {
-      title: title.trim(), dueDate, totalPoints: totalPoints!,
+      title: title.trim(), dueDate, totalPoints: totalPoints!, notes: notes.trim() || null,
       earnedPoints: score.text ? toPoints(Number(score.text), score.scale, totalPoints!) : null,
     };
     this.pending.set(true);

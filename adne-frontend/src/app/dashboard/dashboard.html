@@ -42,37 +42,43 @@
             }
           }
         </div>
-        @if (selectedTerm(); as term) {
-          @let detail = details();
-          @if (detail?.status === 'ready') {
-            <adne-academic-calendar [term]="term" [today]="today()" [evaluations]="detail.data.evaluations"
-              [tasks]="detail.data.tasks" [hasCourses]="detail.data.courses.length > 0"
-              (addEvaluation)="evaluationEditor.openFromCalendar(term, detail.data.courses, $event)"
-              (addTask)="taskEditor.open(term, $event)" />
-            @if (term.archived) {
-              <div class="archived-courses">
-                <h3>{{ 'Cursos archivados' | translate }}</h3>
-                @if (detail.data.courses.length) {
-                  <ul>
-                    @for (course of detail.data.courses; track course.id) {
-                      <li>{{ course.name }} @if (course.code) { <span>{{ course.code }}</span> }</li>
-                    }
-                  </ul>
-                } @else {
-                  <p>{{ 'Este ciclo no tiene cursos registrados.' | translate }}</p>
+        @if (personalTaskError()) {
+          <div class="load-error">
+            <p role="alert">{{ 'Could not load non-academic tasks.' | translate }}</p>
+            <button type="button" class="secondary-button" (click)="loadPersonalTasks()">{{ 'Volver a intentar' | translate }}</button>
+          </div>
+        }
+        @let detail = details();
+        @let term = selectedTerm();
+        @let data = detail?.status === 'ready' ? detail.data : null;
+        @if (detail?.status === 'error') {
+          <div class="load-error">
+            <p role="alert">{{ detail.message | translate }}</p>
+            <button class="secondary-button" type="button" (click)="retryDetails()">{{ 'Volver a intentar' | translate }}</button>
+          </div>
+        } @else if (term && !data) {
+          <p role="status">{{ 'Cargando cursos y calendario…' | translate }}</p>
+        }
+        <adne-academic-calendar [term]="term" [today]="today()" [evaluations]="data?.evaluations ?? []"
+          [tasks]="data?.tasks ?? []" [personalTasks]="personalTasks()" [personalTasksLoading]="loadingPersonalTasks()"
+          [hasCourses]="(data?.courses?.length ?? 0) > 0"
+          (addEvaluation)="term && data && evaluationEditor.openFromCalendar(term, data.courses, $event)"
+          (addTask)="term && taskEditor.open(term, $event)"
+          (addPersonalTask)="personalEditor.open($event)" (editPersonalTask)="personalEditor.open($event.taskDate, $event)"
+          (deletePersonalTask)="personalEditor.openDeletion($event)" />
+        @if (term?.archived && data) {
+          <div class="archived-courses">
+            <h3>{{ 'Cursos archivados' | translate }}</h3>
+            @if (data.courses.length) {
+              <ul>
+                @for (course of data.courses; track course.id) {
+                  <li>{{ course.name }} @if (course.code) { <span>{{ course.code }}</span> }</li>
                 }
-              </div>
+              </ul>
+            } @else {
+              <p>{{ 'Este ciclo no tiene cursos registrados.' | translate }}</p>
             }
-          } @else if (detail?.status === 'error') {
-            <div class="load-error">
-              <p role="alert">{{ detail.message | translate }}</p>
-              <button class="secondary-button" type="button" (click)="retryDetails()">{{ 'Volver a intentar' | translate }}</button>
-            </div>
-          } @else {
-            <p role="status">{{ 'Cargando cursos y calendario…' | translate }}</p>
-          }
-        } @else {
-          <p>{{ 'Configura las fechas de tu primer ciclo para ver y agregar evaluaciones y tareas.' | translate }}</p>
+          </div>
         }
       </section>
 
@@ -151,3 +157,4 @@
 
 <adne-evaluation-editor #evaluationEditor (changed)="refreshCalendar($event)" />
 <adne-calendar-task-editor #taskEditor (saved)="refreshCalendar($event)" />
+<adne-non-academic-task-editor #personalEditor (saved)="savePersonalTask($event)" (deleted)="removePersonalTask($event)" />

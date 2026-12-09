@@ -1,6 +1,13 @@
 <div class="month-bar">
   <h3 id="calendar-month" aria-live="polite">{{ (monthLabel() | translate) }}</h3>
   <div class="month-controls">
+    <details #addMenu class="add-menu" (keydown.escape)="closeAddMenu($event, addMenu, addTrigger)">
+      <summary #addTrigger class="primary-button add-trigger" [attr.aria-label]="'Add calendar item' | translate">+</summary>
+      <div class="add-options">
+        <a routerLink="/courses">{{ 'Academic' | translate }}</a>
+        <button type="button" [disabled]="personalTasksLoading()" (click)="newPersonalTask(addMenu, addTrigger)">{{ 'Non-academic' | translate }}</button>
+      </div>
+    </details>
     <button type="button" class="secondary-button today-button" (click)="selectDay(today())">{{ 'Hoy' | translate }}</button>
     <button type="button" class="month-button" [attr.aria-label]="'Mes anterior' | translate" [disabled]="!canGoBack()" (click)="moveMonth(-1)">‹</button>
     <button type="button" class="month-button" [attr.aria-label]="'Mes siguiente' | translate" [disabled]="!canGoForward()" (click)="moveMonth(1)">›</button>
@@ -25,11 +32,12 @@
                 [attr.aria-label]="(day.label | translate)" [attr.aria-pressed]="selectedDay() === day.key"
                 [attr.aria-current]="today() === day.key ? 'date' : null"
                 (click)="selectDay(day.key)">
-                <span class="day-number">{{ day.number }}</span>
+                <span class="day-number" [class.term-boundary]="day.isTermBoundary">{{ day.number }}</span>
                 <span class="day-markers" aria-hidden="true">
                   @if (day.hasHoliday) { <span class="marker holiday-marker">{{ 'F' | translate }}</span> }
                   @if (day.hasEvaluations) { <span class="marker evaluation-marker">{{ 'E' | translate }}</span> }
                   @if (day.hasTasks) { <span class="marker task-marker">{{ 'T' | translate }}</span> }
+                  @if (day.hasPersonalTasks) { <span class="marker personal-task-marker">◆</span> }
                 </span>
               </button>
             }
@@ -46,6 +54,10 @@
     <li><span class="marker holiday-marker" aria-hidden="true">{{ 'F' | translate }}</span> {{ 'Feriado nacional de Costa Rica' | translate }}</li>
     <li><span class="marker evaluation-marker" aria-hidden="true">{{ 'E' | translate }}</span> {{ 'Evaluación' | translate }}</li>
     <li><span class="marker task-marker" aria-hidden="true">{{ 'T' | translate }}</span> {{ 'Tarea no evaluada' | translate }}</li>
+    <li><span class="marker personal-task-marker" aria-hidden="true">◆</span> {{ 'Non-academic task' | translate }}</li>
+    @if (term()) {
+      <li><span class="marker boundary-swatch" aria-hidden="true"></span> {{ 'Term start or end' | translate }}</li>
+    }
   </ul>
 </div>
 
@@ -57,6 +69,7 @@
         <p class="holiday-detail"><span class="marker holiday-marker" aria-hidden="true">{{ 'F' | translate }}</span> {{ 'Feriado · {part0}' | translate: { part0: (holiday | translate) } }}</p>
       }
       @if (selectedEntries().length) {
+        <h4 class="entry-heading">{{ 'Assessments and ungraded coursework' | translate }}</h4>
         <ul class="entry-list">
           @for (entry of selectedEntries(); track entry.id) {
             <li>
@@ -64,8 +77,16 @@
                 <div>
                   <strong>{{ entry.title }}</strong>
                   <p>{{ entry.courseName }} · {{ entry.categoryName }}</p>
+                  @if (entry.notes; as notes) {
+                    <p class="entry-notes">{{ notes }}</p>
+                  }
                 </div>
-                <span class="evaluation-points">{{ formatPoints(entry.earnedPoints, entry.totalPoints) }}</span>
+                <span class="evaluation-points">
+                  {{ formatPoints(entry.earnedPoints, entry.totalPoints) }}
+                  @if (entry.earnedPoints !== null) {
+                    <span class="grade-percent">{{ formatGrade(entry.earnedPoints, entry.totalPoints) }}</span>
+                  }
+                </span>
               } @else {
                 <div>
                   <strong>{{ entry.title }}</strong>
@@ -75,7 +96,29 @@
             </li>
           }
         </ul>
-      } @else {
+      }
+      @if (selectedPersonalTasks().length) {
+        <h4 class="entry-heading">{{ 'Non-academic tasks' | translate }}</h4>
+        <ul class="entry-list">
+          @for (task of selectedPersonalTasks(); track task.id) {
+            <li>
+              <div>
+                <strong>{{ task.title }}</strong>
+                @if (task.description; as description) {
+                  <p class="entry-notes">{{ description }}</p>
+                }
+              </div>
+              <div class="entry-actions">
+                <button type="button" class="text-link" [attr.aria-label]="'Editar {name}' | translate: { name: task.title }"
+                  [disabled]="personalTasksLoading()" (click)="editPersonalTask.emit(task)">{{ 'Editar' | translate }}</button>
+                <button type="button" class="text-link" [attr.aria-label]="'Eliminar {name}' | translate: { name: task.title }"
+                  [disabled]="personalTasksLoading()" (click)="deletePersonalTask.emit(task)">{{ 'Eliminar' | translate }}</button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+      @if (!selectedEntries().length && !selectedPersonalTasks().length) {
         <p>{{ 'No hay evaluaciones ni tareas programadas para este día.' | translate }}</p>
       }
     </div>

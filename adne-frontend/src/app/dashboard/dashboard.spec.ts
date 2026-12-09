@@ -29,6 +29,7 @@ function setup() {
   const root = fixture.nativeElement as HTMLElement;
   const refresh = () => fixture.detectChanges();
   refresh();
+  http.expectOne(api + '/non-academic-tasks').flush([]);
   return { http, root, refresh };
 }
 
@@ -167,7 +168,7 @@ describe('Academic dashboard', () => {
     enter('#evaluation-total', '40');
     submit(evaluationDialog);
     const evaluation = http.expectOne({ method: 'POST', url: api + '/courses/course/categories/category/evaluations' });
-    expect(evaluation.request.body).toEqual({ title: 'Primer parcial', dueDate: '2024-01-15', totalPoints: 40, earnedPoints: null });
+    expect(evaluation.request.body).toEqual({ title: 'Primer parcial', dueDate: '2024-01-15', totalPoints: 40, earnedPoints: null, notes: null });
     const savedEvaluation = {
       ...evaluation.request.body, id: 'evaluation', categoryId: 'category', courseId: course.id,
       courseName: course.name, categoryName: 'Exámenes',

@@ -1,0 +1,41 @@
+<dialog #editor class="editor" aria-labelledby="personal-task-heading" (cancel)="close(editor, $event)">
+  <h2 id="personal-task-heading">{{ (task() ? 'Edit non-academic task' : 'New non-academic task') | translate }}</h2>
+  <form [formGroup]="form" (ngSubmit)="save()" class="form-stack" novalidate>
+    <fieldset class="form-stack" [disabled]="pending()">
+      <div class="form-field">
+        <label for="personal-task-title">{{ 'Task title' | translate }}</label>
+        <input id="personal-task-title" formControlName="title" maxlength="160" required autofocus
+          [attr.aria-invalid]="submitted() && form.controls.title.invalid">
+        @if (submitted() && form.controls.title.invalid) {
+          <p class="field-note">{{ 'Enter a task title.' | translate }}</p>
+        }
+      </div>
+      <div class="form-field">
+        <label for="personal-task-description">{{ 'Task description (optional)' | translate }}</label>
+        <textarea id="personal-task-description" formControlName="description" maxlength="2000" rows="4"></textarea>
+      </div>
+      <div class="form-field">
+        <label for="personal-task-date">{{ 'Fecha' | translate }}</label>
+        <input id="personal-task-date" type="date" formControlName="taskDate" min="0001-01-01" max="9999-12-31" required
+          [attr.aria-invalid]="submitted() && form.controls.taskDate.invalid">
+        @if (submitted() && form.controls.taskDate.invalid) {
+          <p class="field-note">{{ 'Enter a valid task date.' | translate }}</p>
+        }
+      </div>
+    </fieldset>
+    @if (error()) { <p class="form-error" role="alert">{{ error() | translate }}</p> }
+    <div class="editor-actions">
+      <button class="secondary-button" type="button" [disabled]="pending()" (click)="close(editor)">{{ 'Cancelar' | translate }}</button>
+      <button class="primary-button" type="submit" [disabled]="pending()">{{ (pending() ? 'Guardando…' : 'Guardar tarea') | translate }}</button>
+    </div>
+  </form>
+</dialog>
+<dialog #deletion class="editor delete-editor" aria-labelledby="delete-personal-task-heading" (cancel)="close(deletion, $event)">
+  <h2 id="delete-personal-task-heading">{{ 'Delete non-academic task' | translate }}</h2>
+  <p>{{ 'Delete “{name}”?' | translate: { name: task()?.title } }}</p>
+  @if (error()) { <p class="form-error" role="alert">{{ error() | translate }}</p> }
+  <div class="editor-actions">
+    <button class="secondary-button" type="button" autofocus [disabled]="pending()" (click)="close(deletion)">{{ 'Cancelar' | translate }}</button>
+    <button class="primary-button" type="button" [disabled]="pending()" (click)="confirmDelete()">{{ 'Eliminar' | translate }}</button>
+  </div>
+</dialog>

@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
 import { costaRicaHolidays } from '../core/costa-rica-holidays';
@@ -12,6 +13,7 @@ it('matches the official 2026 and 2027 dates for national holidays', () => {
 });
 
 it('shows all markers when a holiday, evaluation and task fall on the same day', () => {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(AcademicCalendar);
   const { componentRef, nativeElement } = fixture;
   const root = nativeElement as HTMLElement;
@@ -25,16 +27,23 @@ it('shows all markers when a holiday, evaluation and task fall on the same day',
     categoryName: 'Exámenes', title: 'Parcial', dueDate: '2027-03-25', totalPoints: 100, earnedPoints: null,
   }]);
   componentRef.setInput('tasks', [{ id: 'task', title: 'Leer capítulo 2', dueDate: '2027-03-25' }]);
+  componentRef.setInput('personalTasks', [{
+    id: 'personal', title: 'Cita', description: 'Llevar la cédula.\nConfirmar la hora.',
+    taskDate: '2027-03-25', createdAt: '', updatedAt: '',
+  }]);
   fixture.detectChanges();
 
   const today = root.querySelector<HTMLButtonElement>('.day[aria-current="date"]')!;
   expect(today.parentElement?.classList.contains('in-term')).toBe(true);
   expect(today.getAttribute('aria-pressed')).toBe('true');
   expect(today.getAttribute('aria-label')).toContain('feriado: Jueves Santo, 1 evaluación, 1 tarea no evaluada');
-  expect(today.querySelector('.day-markers')?.textContent?.replace(/\s/g, '')).toBe('FET');
+  expect(today.querySelector('.day-markers')?.textContent?.replace(/\s/g, '')).toBe('FET◆');
   expect(Array.from(root.querySelectorAll('.legend li'), item => item.textContent.trim())).toEqual([
     'Hoy', 'F Feriado nacional de Costa Rica', 'E Evaluación', 'T Tarea no evaluada',
+    '◆ Tarea no académica', 'Inicio o fin de ciclo',
   ]);
+  expect(root.querySelector('.entry-notes')?.textContent).toContain('Confirmar la hora.');
+  expect(root.querySelector('a[href="/courses"]')?.textContent).toContain('Académico');
   expect(root.querySelector('.holiday-detail')?.textContent).toContain('Jueves Santo');
 
   root.querySelector<HTMLButtonElement>('.day[aria-label*="19 de marzo"]')!.click();

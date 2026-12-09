@@ -14,6 +14,8 @@ import { AcademicHeader } from '../layout/academic-header';
 import { TermReportService } from '../reports/term-report.service';
 import { AcademicCalendar } from './academic-calendar';
 import { CalendarTaskEditor } from './calendar-task-editor';
+import { NonAcademicTasksService, type NonAcademicTask } from '../core/non-academic-tasks.service';
+import { NonAcademicTaskEditor } from './non-academic-task-editor';
 import { dailyQuote } from './daily-quote';
 
 type TermDetails = { courses: Course[]; evaluations: CalendarEntry[]; tasks: CalendarTask[] };
@@ -24,13 +26,14 @@ type DetailState =
 
 @Component({
   selector: 'adne-dashboard',
-  imports: [TranslatePipe, FocusTimer, AcademicCalendar, AcademicHeader, CalendarTaskEditor, EvaluationEditor, ReactiveFormsModule],
+  imports: [TranslatePipe, FocusTimer, AcademicCalendar, AcademicHeader, CalendarTaskEditor, EvaluationEditor, NonAcademicTaskEditor, ReactiveFormsModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardPage {
   private readonly academics = inject(AcademicService);
+  private readonly personalTaskService = inject(NonAcademicTasksService);
   private readonly reports = inject(TermReportService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
@@ -74,6 +77,9 @@ export class DashboardPage {
     const term = this.activeTerm();
     return !!term && term.endDate <= this.today() && term.endDate <= this.now().toISOString().slice(0, 10);
   });
+  protected readonly personalTasks = signal<NonAcademicTask[]>([]);
+  protected readonly personalTaskError = signal(false);
+  protected readonly loadingPersonalTasks = signal(false);
   protected readonly loadingTerms = signal(false);
   protected readonly loadError = signal('');
   protected readonly formError = signal('');
@@ -94,6 +100,7 @@ export class DashboardPage {
       this.auth.loadProfile().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ error: () => undefined });
     }
     this.loadTerms();
+    this.loadPersonalTasks();
   }
 
   protected loadTerms(): void {
@@ -110,6 +117,28 @@ export class DashboardPage {
       },
       error: error => this.loadError.set(apiErrorMessage(error, 'No se pudieron cargar tus ciclos lectivos.')),
     });
+  }
+
+  protected loadPersonalTasks(): void {
+    if (this.loadingPersonalTasks()) return;
+    this.personalTaskError.set(false);
+    this.loadingPersonalTasks.set(true);
+    this.personalTaskService.list().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.loadingPersonalTasks.set(false)),
+    ).subscribe({
+      next: tasks => this.personalTasks.set(tasks),
+      error: () => this.personalTaskError.set(true),
+    });
+  }
+
+  protected savePersonalTask(task: NonAcademicTask): void {
+    this.personalTasks.update(tasks => [...tasks.filter(item => item.id !== task.id), task]);
+    this.calendar()?.selectDay(task.taskDate);
+  }
+
+  protected removePersonalTask(id: string): void {
+    this.personalTasks.update(tasks => tasks.filter(task => task.id !== id));
   }
 
   protected showTerm(id: string): void {

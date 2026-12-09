@@ -118,3 +118,34 @@ td { padding: 2px; }
   .month-bar h3 { font-size: var(--font-size-base); }
   .today-button { padding-inline: var(--space-2); }
 }
+
+.add-menu { position: relative; }
+.add-trigger { display: grid; place-items: center; cursor: pointer; min-width: 2.75rem; min-height: 2.75rem; padding: 0; list-style: none; font-size: var(--font-size-lg); }
+.add-trigger::-webkit-details-marker { display: none; }
+.add-options {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-end: 0;
+  display: grid;
+  min-width: max-content;
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.add-menu:not([open]) .add-options { display: none; }
+.add-options :is(a, button) { padding: var(--space-2) var(--space-3); text-align: start; border-radius: var(--radius-button); }
+.add-options :is(a, button):hover { background: var(--color-surface-muted); }
+.personal-task-marker { background: var(--color-accent); color: var(--color-on-accent); }
+.day-number.term-boundary, .boundary-swatch { border-bottom: 3px double currentColor; }
+.boundary-swatch { border-inline: 0; border-top: 0; }
+.entry-heading { margin: var(--space-3) 0 var(--space-2); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
+.entry-notes { margin-top: var(--space-2); white-space: pre-wrap; }
+.grade-percent { display: block; }
+.entry-actions { display: flex; flex: none; gap: var(--space-3); }
+@media (max-width: 24rem) {
+  .month-bar { grid-template-columns: minmax(0, 1fr); }
+  .add-options { inset-inline-start: 0; inset-inline-end: auto; }
+}
