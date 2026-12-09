@@ -61,14 +61,15 @@ public final class AcademicModels {
             @NotNull LocalDate dueDate,
             @NotNull @DecimalMin(value = "0", inclusive = false) @Digits(integer = 8, fraction = 2)
             BigDecimal totalPoints,
-            @DecimalMin("0") @Digits(integer = 8, fraction = 2) BigDecimal earnedPoints) {}
+            @DecimalMin("0") @Digits(integer = 8, fraction = 2) BigDecimal earnedPoints,
+            @Size(max = 1000) String notes) {}
 
     public record Evaluation(String id, String categoryId, String title, LocalDate dueDate,
-                             BigDecimal totalPoints, BigDecimal earnedPoints) {}
+                             BigDecimal totalPoints, BigDecimal earnedPoints, String notes) {}
 
     public record CalendarEntry(String id, String courseId, String courseName, String categoryId,
                                 String categoryName, String title, LocalDate dueDate,
-                                BigDecimal totalPoints, BigDecimal earnedPoints) {}
+                                BigDecimal totalPoints, BigDecimal earnedPoints, String notes) {}
 
     public record CalendarTaskInput(@NotBlank @Size(max = 160) String title, @NotNull LocalDate dueDate) {}
 

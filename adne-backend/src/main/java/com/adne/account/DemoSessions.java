@@ -41,6 +41,8 @@ class DemoSessions {
                 Date.class, owner);
         long days = start == null ? 0 : ChronoUnit.DAYS.between(start.toLocalDate().plusWeeks(6), LocalDate.now(clock));
 
+        copy("non_academic_tasks", "student_id, title, description, task_date",
+                "student_id = ?", owner, Map.of("student_id", owners), days);
         var degrees = copy("degrees", "student_id, name, institution, notes, study_plan_url",
                 "student_id = ?", owner, Map.of("student_id", owners), days);
         var terms = copy("academic_terms", "student_id, name, start_date, end_date, archived",
@@ -52,7 +54,7 @@ class DemoSessions {
                 owner, Map.of("student_id", owners, "degree_id", degrees, "term_id", terms), days);
         var categories = copy("assessment_categories", "course_id, name, weight, expected_count",
                 "course_id in (select id from courses where student_id = ?)", owner, Map.of("course_id", courses), days);
-        copy("evaluations", "category_id, title, due_date, total_points, earned_points",
+        copy("evaluations", "category_id, title, due_date, total_points, earned_points, notes",
                 "category_id in (select c.id from assessment_categories c join courses k on k.id = c.course_id where k.student_id = ?)",
                 owner, Map.of("category_id", categories), days);
         return session;

@@ -159,7 +159,7 @@ class AcademicCatalog {
         term(owner, id);
         return db.sql("""
                 SELECT e.id, c.id AS course_id, c.name AS course_name, a.id AS category_id, a.name AS category_name,
-                       e.title, e.due_date, e.total_points, e.earned_points
+                       e.title, e.due_date, e.total_points, e.earned_points, e.notes
                 FROM courses c JOIN assessment_categories a ON a.course_id = c.id
                 JOIN evaluations e ON e.category_id = a.id
                 WHERE c.student_id = ? AND c.term_id = ? ORDER BY e.due_date, c.name, e.title, e.id

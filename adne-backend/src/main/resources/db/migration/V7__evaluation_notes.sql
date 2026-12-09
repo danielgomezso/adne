@@ -1,0 +1,1 @@
+ALTER TABLE evaluations ADD COLUMN notes VARCHAR(1000);

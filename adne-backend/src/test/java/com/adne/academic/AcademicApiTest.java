@@ -83,6 +83,27 @@ class AcademicApiTest {
     }
 
     @Test
+    void storesMultilineNotesInCourseAndCalendarAndAllowsClearingThem() throws Exception {
+        String categories = "/api/courses/" + course + "/categories";
+        String category = create(categories, Map.of("name", "Labs", "weight", 100));
+        String evaluations = categories + "/" + category + "/evaluations";
+        String notes = "Review joins.\nBring the schema.";
+        var input = Map.of("title", "Lab", "dueDate", "2020-02-01", "totalPoints", 10, "notes", notes);
+        String id = create(evaluations, input);
+        String evaluation = evaluations + "/" + id;
+        request(owner, get(evaluation), null).andExpect(jsonPath("$.notes").value(notes));
+        request(owner, get(evaluations), null).andExpect(jsonPath("$[0].notes").value(notes));
+        request(owner, get("/api/terms/" + term + "/evaluations"), null)
+                .andExpect(jsonPath("$[0].notes").value(notes));
+        request(other, get(evaluation), null).andExpect(status().isNotFound());
+        request(owner, put(evaluation), Map.of("title", "Lab", "dueDate", "2020-02-01",
+                "totalPoints", 10, "notes", "x".repeat(1001))).andExpect(status().isBadRequest());
+        request(owner, put(evaluation), Map.of("title", "Lab", "dueDate", "2020-02-01",
+                "totalPoints", 10, "notes", "   ")).andExpect(status().isOk()).andExpect(jsonPath("$.notes").isEmpty());
+        request(owner, get(evaluation), null).andExpect(jsonPath("$.notes").isEmpty());
+    }
+
+    @Test
     void storesUngradedTasksWithinTheTermWithoutAddingAssessments() throws Exception {
         String termUrl = "/api/terms/" + term;
         String tasks = termUrl + "/tasks";

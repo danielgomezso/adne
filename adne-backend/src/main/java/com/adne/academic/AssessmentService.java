@@ -19,7 +19,7 @@ class AssessmentService {
             SELECT id, course_id, name, weight, expected_count FROM assessment_categories WHERE course_id = ?
             """;
     private static final String EVALUATIONS = """
-            SELECT id, category_id, title, due_date, total_points, earned_points FROM evaluations WHERE category_id = ?
+            SELECT id, category_id, title, due_date, total_points, earned_points, notes FROM evaluations WHERE category_id = ?
             """;
     private final JdbcClient db;
     private final AccountAccess accounts;
@@ -96,10 +96,10 @@ class AssessmentService {
         }
         String id = UUID.randomUUID().toString();
         db.sql("""
-                INSERT INTO evaluations (id, category_id, title, due_date, total_points, earned_points)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO evaluations (id, category_id, title, due_date, total_points, earned_points, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """).params(id, categoryId, input.title().strip(), input.dueDate(), input.totalPoints(),
-                        input.earnedPoints()).update();
+                        input.earnedPoints(), optionalText(input.notes())).update();
         return findEvaluation(categoryId, id);
     }
 
@@ -111,10 +111,10 @@ class AssessmentService {
         findEvaluation(categoryId, id);
         validateEvaluation(term, input);
         db.sql("""
-                UPDATE evaluations SET title = ?, due_date = ?, total_points = ?, earned_points = ?
+                UPDATE evaluations SET title = ?, due_date = ?, total_points = ?, earned_points = ?, notes = ?
                 WHERE category_id = ? AND id = ?
                 """).params(input.title().strip(), input.dueDate(), input.totalPoints(),
-                        input.earnedPoints(), categoryId, id).update();
+                        input.earnedPoints(), optionalText(input.notes()), categoryId, id).update();
         return findEvaluation(categoryId, id);
     }
 

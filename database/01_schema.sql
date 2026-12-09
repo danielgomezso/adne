@@ -68,6 +68,7 @@ CREATE TABLE evaluations (
     due_date DATE NOT NULL,
     total_points DECIMAL(10, 2) NOT NULL,
     earned_points DECIMAL(10, 2),
+    notes VARCHAR(1000),
     CONSTRAINT fk_evaluations_category FOREIGN KEY (category_id)
         REFERENCES assessment_categories (id) ON DELETE CASCADE,
     CONSTRAINT ck_evaluations_total CHECK (total_points > 0),
@@ -122,3 +123,15 @@ CREATE TABLE important_documents (
 CREATE INDEX ix_important_documents_owner_updated ON important_documents (student_id, updated_at DESC, id);
 
 ALTER TABLE important_documents ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE non_academic_tasks (
+    id VARCHAR(36) PRIMARY KEY,
+    student_id VARCHAR(36) NOT NULL REFERENCES students (id) ON DELETE CASCADE,
+    title VARCHAR(160) NOT NULL,
+    description VARCHAR(2000),
+    task_date DATE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX ix_non_academic_tasks_student_date ON non_academic_tasks (student_id, task_date);
