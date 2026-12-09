@@ -6,6 +6,7 @@ Cada curso pertenece a una carrera y a un ciclo del mismo estudiante. Las dos cl
 
 ```mermaid
 erDiagram
+    students ||--o{ important_documents : owns
     students ||--o{ degrees : cursa
     students ||--o{ academic_terms : organiza
     degrees ||--o{ courses : agrupa
@@ -71,6 +72,16 @@ erDiagram
         DECIMAL earned_points "DECIMAL(10,2) · opcional"
     }
 
+    important_documents {
+        VARCHAR(36) id PK
+        VARCHAR(36) student_id FK
+        VARCHAR(160) title
+        VARCHAR(24) document_type
+        VARCHAR(10000) content
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+
     calendar_tasks {
         VARCHAR(36) id PK
         VARCHAR(36) term_id FK
@@ -80,3 +91,5 @@ erDiagram
 ```
 
 Una línea expresa una relación de uno a cero o muchos. Los comentarios indican los atributos que admiten `NULL` y la precisión de los decimales. Un ciclo archivado conserva sus cursos, evaluaciones y tareas del calendario. Las tareas pertenecen al ciclo y se guardan sin puntos ni rubro. Un rubro con `expected_count` nulo reparte su peso entre las evaluaciones registradas. Una evaluación con `earned_points` nulo está pendiente de calificar.
+
+Cada documento pertenece a un estudiante. Su contenido puede ser texto o una URL y las fechas se guardan con zona horaria. Al eliminar un estudiante también se eliminan sus documentos.
